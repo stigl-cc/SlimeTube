@@ -10,6 +10,7 @@
 #include <models/RecordManager.h>
 #include <models/video/VideoTypes.h>
 #include <models/ViewCountManager.h>
+#include <models/utils/ArgumentUtility.h>
 
 #include <drogon/Cookie.h>
 #include <drogon/HttpRequest.h>
@@ -67,8 +68,9 @@ const std::vector<std::pair<std::string, std::string>> static_file_headers {
     { "Access-Control-Allow-Origin", "*" },
 };
 
-int main() {
-    app().loadConfigFile("data/config.json");
+int main(int argc, char** argv) {
+    if(ArgumentUtil::ParseArguments(argc, argv))
+        return 0;
 
     Settings& settings = Settings::getInstance();
     if(settings.parse(app().getCustomConfig()) != 0)

@@ -89,7 +89,10 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
 }
 
 std::vector<uint16_t> SlimyTube::ResolutionUtility::GetResolutions(const Videos& video) {
-    const std::vector<char>& resolutions_str = video.getValueOfResolutions();
+    return GetResolutions(video.getValueOfResolutions());
+}
+
+std::vector<uint16_t> SlimyTube::ResolutionUtility::GetResolutions(const std::vector<char>& resolutions_str) {
     const int resolution_count = resolutions_str.size() / sizeof(int16_t);
     const int16_t* resolution_shorts = reinterpret_cast<const int16_t*>(resolutions_str.data());
 
