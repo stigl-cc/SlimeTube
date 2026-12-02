@@ -1,52 +1,89 @@
 #include <models/utils/ArgumentUtility.h>
 #include <models/RecordManager.h>
 #include <models/Settings.h>
+#include <models/utils/ResolutionUtility.h>
 
 #include <fstream>
 #include <filesystem>
-#include <models/utils/ResolutionUtility.h>
 #include <drogon/HttpAppFramework.h>
-
-constexpr const std::string_view
-    all_videos_query = "SELECT v.id, v.state, v.title, v.description, v.size, v.views, v.length, v.creation_time, v.resolutions, v.channel, u.name FROM videos AS v INNER JOIN users AS u ON v.channel = u.id;";
+#include <cstdint>
+#include <drogon/orm/Result.h>
+#include <json/value.h>
 
 namespace fs = std::filesystem;
+using
+    drogon::orm::Row,
+    drogon::orm::Result;
+
+constexpr const std::string_view
+    all_videos_query = "SELECT v.id, v.state, v.title, v.description, v.size, v.views, v.length, v.creation_time, v.resolutions, v.channel, u.name FROM videos AS v INNER JOIN users AS u ON v.channel = u.id;",
+    all_comments_query = "SELECT c.id, c.creation_time, c.content, c.channel, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;";
+
+namespace SlimyTube {
+    Json::Value createComment(const Row& comment) {
+        Json::Value comment_json;
+        comment_json["id"] = comment[0].as<int64_t>();
+        comment_json["creation_time"] = comment[1].as<int64_t>();
+        comment_json["content"] = comment[2].as<std::string>();
+
+        Json::Value channel_json;
+        channel_json["id"] = comment[3].as<int64_t>();
+        channel_json["name"] = comment[4].as<std::string>();
+        comment_json["channel"] = channel_json;
+
+        return comment_json;
+    }
+
+    Json::Value createVideo(const drogon::orm::DbClientPtr& db, const Row& video) {
+        Json::Value result;
+
+        Json::Value resolutions_json;
+        for(uint16_t res : SlimyTube::ResolutionUtility::GetResolutions(video[8].as<std::vector<char>>()))
+            resolutions_json.append(res);
+
+        Json::Value channel_json; {
+            channel_json["id"] = video[9].as<int64_t>();
+            channel_json["name"] = video[10].as<std::string>();
+        }
+
+        result["id"] = video[0].as<std::string>();
+        result["state"] = video[1].as<std::string>();
+        result["title"] = video[2].as<std::string>();
+        result["description"] = video[3].as<std::string>();
+
+        result["size"] = video[4].isNull() ? -1 : video[3].as<int64_t>();
+        result["views"] = video[5].as<int64_t>();
+        result["length"] = video[6].as<int64_t>();
+        result["creation_time"] = video[7].as<int64_t>();
+
+        result["resolutions"] = resolutions_json;
+        result["channel"] = channel_json;
+
+        Result comments = db->execSqlSync(all_comments_query.data(), video[0].as<std::string>());
+        Json::Value comments_json = Json::arrayValue;
+
+        for(const Row& comment : comments)
+            comments_json.append(createComment(comment));
+
+        result["comments"] = comments_json;
+        return result;
+    }
+}
 
 void SlimyTube::ArgumentUtil::ExportData() {
     const std::filesystem::path& videos_dir = SlimyTube::Settings::getInstance().videos_dir;
 
     DbClientPtr db = SlimyTube::RecordManager::getDbClient();
-    drogon::orm::Result videos = db->execSqlSync(all_videos_query.data());
+    Result videos = db->execSqlSync(all_videos_query.data());
 
     Json::FastWriter writer;
-    for(const drogon::orm::Row& video : videos) {
+    for(const Row& video : videos) {
         fs::path video_dir = videos_dir / video[0].as<std::string>();
-        Json::Value json_of_video;
-        json_of_video["id"] = video[0].as<std::string>();
-        json_of_video["state"] = video[1].as<std::string>();
-        json_of_video["title"] = video[2].as<std::string>();
-        json_of_video["description"] = video[3].as<std::string>();
-
-        json_of_video["size"] = video[4].isNull() ? -1 : video[3].as<int64_t>();
-        json_of_video["views"] = video[5].as<int64_t>();
-        json_of_video["length"] = video[6].as<int64_t>();
-        json_of_video["creation_time"] = video[7].as<int64_t>();
-
-        Json::Value resolutions_json;
-        for(uint16_t res : ResolutionUtility::GetResolutions(video[8].as<std::vector<char>>()))
-            resolutions_json.append(res);
-        json_of_video["resolutions"] = resolutions_json;
-
-        Json::Value channel_json;
-        channel_json["id"] = video[9].as<int64_t>();
-        channel_json["name"] = video[10].as<std::string>();
-        json_of_video["channel"] = channel_json;
 
         std::ofstream ofs(video_dir / "export.json");
         if(ofs.is_open())
-            ofs << writer.write(json_of_video);
+            ofs << writer.write(createVideo(db, video));
     }
-
     drogon::app().quit();
 }
 
