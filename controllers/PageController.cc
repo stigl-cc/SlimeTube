@@ -107,7 +107,7 @@ size_t SlimyTube::PageController::createSearchResults(vector<Preview>& previews,
     return found_videos.size() + found_users.size();
 }
 
-size_t SlimyTube::PageController::getCommentsForVideo(const std::string& videoId, vector<Comment>& comments) {
+size_t SlimyTube::PageController::getCommentsForVideo(const std::string& videoId, vector<Comment>& comments) const {
     DbClientPtr db = RecordManager::getDbClient();
 
     const Result found_comments = db->execSqlSync(get_comments_query.data(), videoId);

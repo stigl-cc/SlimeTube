@@ -1,0 +1,26 @@
+<%inc #include <models/Preview.h> %>
+<rss version="2.0">
+  <channel>
+    <title>[[title]]</title>
+    <link>[[url]]</link>
+    <language>en-us</language>
+
+    <image>
+      <title>[[title]]</title>
+      <url>[[url]]/favicon.ico</url>
+      <link>[[url]]</link>
+    </image>
+
+    <%c++
+    const std::vector<SlimyTube::Preview>& previews = @@.get<std::vector<SlimyTube::Preview>>("previews");
+    for(const SlimyTube::Preview& preview : previews) {%>
+    <item>
+      <title>{%preview.title%}</title>
+      <link>[[url]]/watch/{%preview.id%}</link>
+      <description>{%preview.id}</description>
+      <author>{%preview.channel%}</author>
+      <enclosure url="[[url]]/rsc/thumbnail/{%preview.id%}" length="0" type="image/jpeg" />
+    </item>
+    <%c++ }%>
+  </channel>
+</rss>
