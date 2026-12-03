@@ -50,18 +50,16 @@ namespace SlimyTube {
         result["state"] = video[1].as<std::string>();
         result["title"] = video[2].as<std::string>();
         result["description"] = video[3].as<std::string>();
-
         result["size"] = video[4].isNull() ? -1 : video[3].as<int64_t>();
         result["views"] = video[5].as<int64_t>();
         result["length"] = video[6].as<int64_t>();
         result["creation_time"] = video[7].as<int64_t>();
-
         result["resolutions"] = resolutions_json;
         result["channel"] = channel_json;
 
-        Result comments = db->execSqlSync(all_comments_query.data(), video[0].as<std::string>());
-        Json::Value comments_json = Json::arrayValue;
+        const Result comments = db->execSqlSync(all_comments_query.data(), video[0].as<std::string>());
 
+        Json::Value comments_json = Json::arrayValue;
         for(const Row& comment : comments)
             comments_json.append(createComment(comment));
 

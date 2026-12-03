@@ -12,7 +12,7 @@ namespace SlimyTube {
             help_text =
             "usage: ./slimytube -[eh] [-c <path>]\n\n"
             "-c : Specify configuration file path (json) to use instead of ./data/config.json\n"
-            "-e : Export all app data into json in ./data\n"
+            "-e : Export all video data into json in video directory\n"
             "-h : Display this message\n";
     };
 
