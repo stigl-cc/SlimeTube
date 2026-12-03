@@ -17,7 +17,7 @@
     <item>
       <title>{%preview.title%}</title>
       <link>[[url]]/watch/{%preview.id%}</link>
-      <description>{%preview.id}</description>
+      <description>{%preview.id%}</description>
       <author>{%preview.channel%}</author>
       <enclosure url="[[url]]/rsc/thumbnail/{%preview.id%}" length="0" type="image/jpeg" />
     </item>

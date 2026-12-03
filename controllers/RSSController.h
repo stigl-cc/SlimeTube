@@ -15,6 +15,7 @@ namespace SlimyTube {
 
     class RSSController : public drogon::HttpController<RSSController> {
         private:
+        const Settings& mSettings;
 
         public:
     METHOD_LIST_BEGIN
@@ -22,5 +23,6 @@ namespace SlimyTube {
     METHOD_LIST_END
 
         void feed(const HttpRequestPtr&, std::function<void (const HttpResponsePtr &)>&&) const;
+        RSSController();
     };
 }
