@@ -5,6 +5,25 @@ Is a fast, flexible, self-hosted C++ video platform for user uploaded videos (ok
 
 ![docs image showing example of the /watch page with recommended videos, comments and a playing video](.github/docs/image.png)
 
+### Features
+- user accounts
+- video comments
+- video transcoding and multi-resolution
+- video view counting
+- search for videos and users
+- RSS recent video feed
+- API allowing programs to control the platform as well
+- configuration json file for changing relevant settings easilly
+- easy deployment via docker
+
+### Performance
+SlimeTube is very fast. In my benchmarks(commit c2a77f5, conditions below), I was able to get **46991** requests per second on the `/` page with **p99 latency of 10.62ms** on a Alder Lake Intel Core i5-12400F  
+How I benchmark slimetube:  
+1. Increase the file descriptor limit for and run the server `prlimit --nofile=262140:262140 ./build/slimytube`  
+2. Run benchmark via `prlimit --nofile=262140:262140 wrk --threads 4 --connections 200 --duration 10s --latency "http://127.0.0.1:8080/"`  
+
+I was also able to get **30.62GBps** worth of video throughput(**29538 requests per second**) when repeatedly downloading a 1.1MiB video, so the video playback should not be a big problem either.  
+
 ### How to run
 
 #### docker/podman
@@ -23,51 +42,52 @@ Is a fast, flexible, self-hosted C++ video platform for user uploaded videos (ok
 5. `cmake --build build --config Release -j<number-of-threads>` (replace the <number-of-threads> with the number of threads your CPU contains - to find out on linux `nproc --all`)
 6. To run: `./build/slimytube`
 
-### Performance
-SlimeTube is very fast. In my benchmarks(commit c2a77f5, conditions below), I was able to get **46991** requests per second on the `/` page with **p99 latency of 10.62ms** on a Alder Lake Intel Core i5-12400F  
-How I benchmark slimetube:  
-1. Increase the file descriptor limit for and run the server `prlimit --nofile=262140:262140 ./build/slimytube`  
-2. Run benchmark via `prlimit --nofile=262140:262140 wrk --threads 4 --connections 200 --duration 10s --latency "http://127.0.0.1:8080/"`  
-
-I was also able to get **30.62GBps** worth of video throughput(**29538 requests per second**) when repeatedly downloading a 1.1MiB video, so the video playback should not be a big problem either.  
-
 ### Configuration
 For example values, see [data/config.json](./data/config.json)  
 The settings inside "listeners", "db_clients", "app", "ssl" and "plugins" are drogon-specific - see [drogon docs](https://drogonframework.github.io/drogon-docs/#/ENG/ENG-11-Configuration-File) for more details for those.  
 The setting "custom_config" contains all settings for this app specifically.  
 
-- `title` - Title of the app (shows up in the website title and server response header)
-- `url` - URL of the app (used for opengraph integration)
-- `videos_dir` - directory for uploaded and encoded videos and thumbnails
-- `salt_length` - length of user password salts(recommended atleast  16)
-- `ffmpeg_log` - file where the log for ffmpeg output should go
-- `ffmpeg_log_level` - how much ffmpeg should log
-- `view_count_cache` - file where views that did not get written to the database get saved for when application is started
-- `resolutions` - list of resolutions natively accepted by the encoder in format: `[[ratio_width, ratio_height], width, height, video_bitrate, [also]]` also: heights of other resolutions with the same ratio (defined below this one) that will also be encoded with this one - example: `[[16, 9], 1920, 1080, 3150000, [720]]` - where 1280x720 must be defined below this line
-- `allow_unlisted_ratios` - whether to allow encoding of ratios not in the `resolutions` list
-- `encoder_frame_rate` - what frame rate to encode all videos into
-- `audio_bitrate` - what bitrate to use for videos
-- `audio_sample_rate` - what sample rate to use for videos
-- `use_embeded_pages` - which about and privacy page content should be used: false - static/about.html(+ privacy.html), true: views/about.csp(+ privacy.csp)
-- `allow_anonymous_comments` - true allows not logged in users to post comments as Anonymous
-- `allow_user_creation` - allows registering a new user on the website
-- `max_search_results` - maximum number of items(users + videos, users first) that will be shown upon searching  
-- `limits` - contains various limits on what the users are allowed to do on the platform
+| key                        | description                                                                                                                           |
+|----------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `title`                    | Title of the app (shows up in the website title and server response header)                                                           |
+| `url`                      | URL of the app (used for opengraph integration)                                                                                       |
+| `videos_dir`               | directory for uploaded and encoded videos and thumbnails                                                                              |
+| `salt_length`              | length of user password salts(recommended atleast  16)                                                                                |
+| `ffmpeg_log`               | file where the log for ffmpeg output should go                                                                                        |
+| `ffmpeg_log_level`         | how much ffmpeg should log                                                                                                            |
+| `view_count_cache`         | file where views that did not get written to the database get saved for when application is started                                   |
+| `resolutions`              | list of resolutions that will natively get accepted by encoder*                                                                       |
+| `allow_unlisted_ratios`    | whether to allow encoding of ratios not in the `resolutions` list                                                                     |
+| `encoder_frame_rate`       | what frame rate to encode all videos into                                                                                             |
+| `audio_bitrate`            | what bitrate to use for videos                                                                                                        |
+| `audio_sample_rate`        | what sample rate to use for videos                                                                                                    |
+| `use_embeded_pages`        | which about and privacy page content should be used: false - static/about.html(+ privacy.html), true - views/about.csp(+ privacy.csp) |
+| `allow_anonymous_comments` | true allows not logged in users to post comments as Anonymous                                                                         |
+| `allow_user_creation`      | allows registering a new user on the website                                                                                          |
+| `max_search_results`       | maximum number of items(users + videos, users first) that will be shown upon searching                                                |
+| `limits`                   | contains various limits on what the users are allowed to do on the platform                                                           |
+<br />
+
+\* = list of resolutions natively accepted by the encoder in format: `[[ratio_width, ratio_height], width, height, video_bitrate, [also]]` also: heights of other resolutions with the same ratio (defined below this one) that will also be encoded with this one | example: `[[16, 9], 1920, 1080, 3150000, [720]]` - where 1280x720 must be defined below this line  
 <br />
 
 Below are the suboptions of `limits`:
-- `max_blob_size` - how large of a file can a user submit to be encoded currently not used
-- `total_user_size` - ~~how much space is a user allowed to use~~ currently not used
-- `max_get_video_range_size` - maximum amount of video data the server will allow user to download with a http range request
-- `max_unlisted_bitrate` - maximum bitrate an uploaded video will be encoded to
-- `max_aspect_ratio` - maximum width/height multiplier for video to be encoded
-- `max_input_video_width` - maximum width for a video to be encoded
-- `max_input_video_height` - maximum height for a video to be encoded
-- `max_encode_video_width` - maximum width for a video to be encoded to
-- `max_encode_video_height` - maximum width for a video to be encoded to
-- `max_recommended_previews_main` - maximum number of videos recommended to users on the index page
-- `max_recommended_previews_watch` - maximum number of videos recommended to users on the watch page
-- `max_rss_results` - maximum number of recent videos shown in an rss feed
+| key                              | description                                                                                   |
+|                                  |                                                                                               |
+|----------------------------------|-----------------------------------------------------------------------------------------------|
+| `max_blob_size`                  | how large of a file can a user submit to be encoded currently not used                        |
+| `total_user_size`                | ~~how much space is a user allowed to use~~ currently not used                                |
+| `max_get_video_range_size`       | maximum amount of video data the server will allow user to download with a http range request |
+| `max_unlisted_bitrate`           | maximum bitrate an uploaded video will be encoded to                                          |
+| `max_aspect_ratio`               | maximum width/height multiplier for video to be encoded                                       |
+| `max_input_video_width`          | maximum width for a video to be encoded                                                       |
+| `max_input_video_height`         | maximum height for a video to be encoded                                                      |
+| `max_encode_video_width`         | maximum width for a video to be encoded to                                                    |
+| `max_encode_video_height`        | maximum width for a video to be encoded to                                                    |
+| `max_recommended_previews_main`  | maximum number of videos recommended to users on the index page                               |
+| `max_recommended_previews_watch` | maximum number of videos recommended to users on the watch page                               |
+| `max_rss_results`                | maximum number of recent videos shown in an rss feed                                          |
+<br />
 
 ### Endpoints
 | URL                                                | Description                         | Headers/Query    | Success Codes | Error Codes | Authentication Required |
