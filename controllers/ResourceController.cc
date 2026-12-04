@@ -143,7 +143,7 @@ void SlimyTube::ResourceController::getVideo(const HttpRequestPtr& req, function
 
     std::string quality_suffix;
 
-    std::vector<uint16_t> resolutions = ResolutionUtility::GetResolutions(video.value());;
+    std::vector<uint16_t> resolutions = ResolutionUtility::GetResolutions(video.value());
 
     const std::string& quality_param = req->getParameter(Query::videoQuality.data());
     if(quality_param.empty())
