@@ -57,7 +57,7 @@ namespace SlimyTube {
         static inline void emplace(const drogon::orm::Row& row, std::vector<Channel>& channels) {
             channels.emplace_back(
                 row[0].as<int64_t>(),
-                row[1].as<std::string>(),
+                drogon::HttpViewData::htmlTranslate(row[1].as<std::string>()),
                 FormatUtil::FormatViewCount(row[2].isNull() ? 0 : row[2].as<int64_t>()),
                 row[3].as<int64_t>()
             );
@@ -75,7 +75,7 @@ namespace SlimyTube {
 
             comments.emplace_back(
                 row[0].as<int64_t>(),
-                ch_name.isNull() ? "Anonymous" : ch_name.as<std::string>(),
+                ch_name.isNull() ? "Anonymous" : drogon::HttpViewData::htmlTranslate(ch_name.as<std::string>()),
                 FormatUtil::FormatAge(row[1].as<int64_t>()),
                 drogon::HttpViewData::htmlTranslate(row[2].as<std::string>())
             );
