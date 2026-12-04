@@ -11,6 +11,9 @@ jobs:
         with:
           submodules: 'recursive'
 
+      - name: Update mirrors
+        run: sudo apt-get update
+
       - name: Cache deps
         uses: awalsh128/cache-apt-pkgs-action@v1
         with:
