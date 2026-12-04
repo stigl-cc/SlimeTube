@@ -42,40 +42,9 @@ using
 namespace SlimyTube {
     constexpr const std::string_view
         recommended_query   = "SELECT v.id, v.length, v.title, u.name, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND v.id != $2 ORDER BY RANDOM() LIMIT $3;",
-        search_videos_query = "SELECT v.id, v.length, v.title, u.name, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND (v.title LIKE $2 OR v.description LIKE $2) ORDER BY creation_time DESC LIMIT $3;";
-
-    inline void emplace_preview(const Row& row, vector<Preview>& previews) {
-        previews.emplace_back(
-            row[0].as<string>(),
-            FormatUtil::FormatVideoLength(row[1].as<int64_t>()),
-            HttpViewData::htmlTranslate(row[2].as<string>()),
-            row[3].as<string>(),
-            FormatUtil::FormatViewCount(row[4].as<int64_t>()),
-            FormatUtil::FormatAge(row[5].as<int64_t>())
-        );
-    }
-
-    constexpr const std::string_view search_users_query = "SELECT u.id, u.name, SUM(v.views), COUNT(v.id) FROM users AS u LEFT OUTER JOIN videos AS v ON u.id = v.channel AND v.state = $1 WHERE u.name LIKE $2 GROUP BY u.id ORDER BY name LIMIT $3;";
-    inline void emplace_channel(const Row& row, vector<Channel>& channels) {
-        channels.emplace_back(
-            row[0].as<int64_t>(),
-            row[1].as<string>(),
-            FormatUtil::FormatViewCount(row[2].isNull() ? 0 : row[2].as<int64_t>()),
-            row[3].as<int64_t>()
-        );
-    }
-
-    constexpr const std::string_view get_comments_query = "SELECT c.channel, c.creation_time, c.content, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;";
-    inline void emplace_comment(const Row& row, vector<Comment>& comments) {
-        const Field& ch_name = row[3];
-
-        comments.emplace_back(
-            row[0].as<int64_t>(),
-            ch_name.isNull() ? "Anonymous" : ch_name.as<string>(),
-            FormatUtil::FormatAge(row[1].as<int64_t>()),
-            HttpViewData::htmlTranslate(row[2].as<string>())
-        );
-    }
+        search_videos_query = "SELECT v.id, v.length, v.title, u.name, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND (v.title LIKE $2 OR v.description LIKE $2) ORDER BY creation_time DESC LIMIT $3;",
+        search_users_query = "SELECT u.id, u.name, SUM(v.views), COUNT(v.id) FROM users AS u LEFT OUTER JOIN videos AS v ON u.id = v.channel AND v.state = $1 WHERE u.name LIKE $2 GROUP BY u.id ORDER BY name LIMIT $3;",
+        get_comments_query = "SELECT c.channel, c.creation_time, c.content, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;";
 };
 
 // TODO: Add some sort of smarter algorithm
@@ -85,7 +54,7 @@ size_t SlimyTube::PageController::createPreviews(const string& ignore, size_t am
 
     previews.reserve(queried_videos.size());
     for(const Row& video : queried_videos)
-        emplace_preview(video, previews);
+        Preview::emplace(video, previews);
 
     return queried_videos.size();
 }
@@ -97,23 +66,23 @@ size_t SlimyTube::PageController::createSearchResults(vector<Preview>& previews,
     const Result found_users = db->execSqlSync(search_users_query.data(), static_cast<int32_t>(VideoState::Ready), query_w_wildcards, count);
     channels.reserve(found_users.size());
     for(const Row& user : found_users)
-        emplace_channel(user, channels);
+        Channel::emplace(user, channels);
 
     const Result found_videos = db->execSqlSync(search_videos_query.data(), static_cast<int32_t>(VideoState::Ready), query_w_wildcards, count - found_users.size());
     previews.reserve(found_videos.size());
     for(const Row& video : found_videos)
-        emplace_preview(video, previews);
+        Preview::emplace(video, previews);
 
     return found_videos.size() + found_users.size();
 }
 
-size_t SlimyTube::PageController::getCommentsForVideo(const std::string& videoId, vector<Comment>& comments) {
+size_t SlimyTube::PageController::getCommentsForVideo(const std::string& videoId, vector<Comment>& comments) const {
     DbClientPtr db = RecordManager::getDbClient();
 
     const Result found_comments = db->execSqlSync(get_comments_query.data(), videoId);
     comments.reserve(found_comments.size());
     for(const Row& comment : found_comments)
-        emplace_comment(comment, comments);
+        Comment::emplace(comment, comments);
 
     return found_comments.size();
 }
@@ -171,7 +140,7 @@ void SlimyTube::PageController::watch(const HttpRequestPtr& req, std::function<v
     DbClientPtr db = RecordManager::getDbClient();
     const Result found_comments = db->execSqlSync(get_comments_query.data(), video_id);
     for(const Row& comment : found_comments)
-        emplace_comment(comment, comments);
+        Comment::emplace(comment, comments);
 
     vector<Preview> previews;
     createPreviews(video_id, mSettings.limits.max_recommended_previews_watch, previews);

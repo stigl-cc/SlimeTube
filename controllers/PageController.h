@@ -18,7 +18,7 @@ namespace SlimyTube {
         private:
         const Settings& mSettings;
 
-        size_t getCommentsForVideo(const std::string& videoId, std::vector<Comment>& comments);
+        size_t getCommentsForVideo(const std::string& videoId, std::vector<Comment>& comments) const;
         size_t createPreviews(const std::string& ignore, size_t count, std::vector<Preview>& previews) const;
         size_t createSearchResults(
             std::vector<Preview>& previews,

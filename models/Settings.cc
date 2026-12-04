@@ -55,6 +55,7 @@ void SlimyTube::Settings::parseLimits(Json::Value config, SlimyTube::Limits& lim
     limits.max_search_results = user_limit_config.get("max_search_results", 100).as<int32_t>();
     limits.max_recommended_previews_main = user_limit_config.get("max_recommended_previews_main", 25).as<int32_t>();
     limits.max_recommended_previews_watch = user_limit_config.get("max_recommended_previews_watch", 25).as<int32_t>();
+    limits.max_rss_results = user_limit_config.get("max_rss_results", 25).as<int32_t>();
 }
 
 int SlimyTube::Settings::parse(Json::Value config) {

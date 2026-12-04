@@ -1,0 +1,30 @@
+<%inc #include <models/Preview.h> %>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>[[title]]</title>
+    <description>Feed of the most recent videos on [[title]].</description>
+    <link>[[url]]</link>
+    <language>en-us</language>
+    <atom:link href="[[url]]/videos.xml" rel="self" type="application/rss+xml" />
+
+    <image>
+      <title>[[title]]</title>
+      <url>[[url]]/favicon.png</url>
+      <link>[[url]]</link>
+    </image>
+
+    <%c++
+    const std::vector<SlimyTube::RSSPreview>& feed_previews = @@.get<std::vector<SlimyTube::RSSPreview>>("feed_previews");
+    for(const SlimyTube::RSSPreview& preview : feed_previews) {%>
+    <item>
+      <title>{%preview.title%}</title>
+      <description>{%preview.id%}</description>
+      <author>{%preview.channel%}@[[title]] ({%preview.channel%})</author>
+
+      <link>[[url]]/watch/{%preview.id%}</link>
+      <guid>[[url]]/watch/{%preview.id%}</guid>
+      <enclosure url="[[url]]/rsc/thumbnail/{%preview.id%}" length="0" type="image/jpeg" />
+    </item>
+    <%c++ }%>
+  </channel>
+</rss>

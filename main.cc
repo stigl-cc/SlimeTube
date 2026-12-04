@@ -58,6 +58,7 @@ const std::vector<std::string> downloadable_file_types {
     "js",
     "css",
     "ico",
+    "png",
 };
 
 const std::vector<std::pair<std::string, std::string>> ssl_commands {
