@@ -70,7 +70,7 @@ The setting "custom_config" contains all settings for this app specifically.
 \* = list of resolutions natively accepted by the encoder in format: `[[ratio_width, ratio_height], width, height, video_bitrate, [also]]` where `also` = heights of other resolutions with the same ratio (defined below this one) that will also be encoded with this one to achieve multiresolution - example: `[[16, 9], 1920, 1080, 3150000, [720]]` - where 1280x720 must be defined below this line  
 <br />
 
-Below are the suboptions of `limits`:
+Below are the suboptions of `limits`:  
 | key                              | description                                                                                   |
 |                                  |                                                                                               |
 |----------------------------------|-----------------------------------------------------------------------------------------------|
