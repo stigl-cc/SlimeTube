@@ -72,7 +72,6 @@ The setting "custom_config" contains all settings for this app specifically.
 
 Below are the suboptions of `limits`:  
 | key                              | description                                                                                   |
-|                                  |                                                                                               |
 |----------------------------------|-----------------------------------------------------------------------------------------------|
 | `max_blob_size`                  | how large of a file can a user submit to be encoded currently not used                        |
 | `total_user_size`                | ~~how much space is a user allowed to use~~ currently not used                                |
