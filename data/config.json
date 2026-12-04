@@ -62,6 +62,7 @@
 
             "max_search_results": 100,
             "max_recommended_previews": 25,
+            "max_rss_results": 25,
         },
 
         "resolutions": [
