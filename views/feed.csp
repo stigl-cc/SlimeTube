@@ -9,7 +9,7 @@
 
     <image>
       <title>[[title]]</title>
-      <url>[[url]]/favicon.ico</url>
+      <url>[[url]]/favicon.png</url>
       <link>[[url]]</link>
     </image>
 
