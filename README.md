@@ -66,9 +66,7 @@ The setting "custom_config" contains all settings for this app specifically.
 | `allow_user_creation`      | allows registering a new user on the website                                                                                          |
 | `max_search_results`       | maximum number of items(users + videos, users first) that will be shown upon searching                                                |
 | `limits`                   | contains various limits on what the users are allowed to do on the platform                                                           |
-<br />
-
-\* = list of resolutions natively accepted by the encoder in format: `[[ratio_width, ratio_height], width, height, video_bitrate, [also]]` also: heights of other resolutions with the same ratio (defined below this one) that will also be encoded with this one | example: `[[16, 9], 1920, 1080, 3150000, [720]]` - where 1280x720 must be defined below this line  
+\* = list of resolutions natively accepted by the encoder in format: `[[ratio_width, ratio_height], width, height, video_bitrate, [also]]` where `also` = heights of other resolutions with the same ratio (defined below this one) that will also be encoded with this one to achieve multiresolution - example: `[[16, 9], 1920, 1080, 3150000, [720]]` - where 1280x720 must be defined below this line  
 <br />
 
 Below are the suboptions of `limits`:
