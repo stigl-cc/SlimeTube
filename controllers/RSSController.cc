@@ -14,7 +14,7 @@ using
     drogon::orm::Result,
     drogon::orm::Row;
 
-constexpr const std::string_view videos_feed_query = "SELECT v.id, v.title, v.description, u.name, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 ORDER BY creation_time DESC LIMIT $3;";
+constexpr const std::string_view videos_feed_query = "SELECT v.id, v.title, v.description, u.name, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 ORDER BY creation_time DESC LIMIT $2;";
 
 namespace SlimyTube {
     size_t createRecentVideos(size_t amount, std::vector<RSSPreview>& feedPreviews) {
