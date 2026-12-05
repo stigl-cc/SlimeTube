@@ -41,7 +41,7 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
     if(selected_ratio.first == 0) {
 
         float aspect_ratio = static_cast<float>(res.w) / res.h;
-        if(aspect_ratio > settings.limits.aspectRatio  || aspect_ratio > 1 / settings.limits.aspectRatio)
+        if(aspect_ratio > settings.limits.aspectRatio || aspect_ratio < 1 / settings.limits.aspectRatio)
             throw video_proc_error(true, "bad aspect ratio");
         if(!settings.allow_unlisted_ratios)
             throw video_proc_error(true, "bad aspect ratio");

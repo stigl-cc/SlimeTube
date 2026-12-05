@@ -64,12 +64,12 @@ SlimyTube::VideoTranscoder::VideoTranscoder(const fs::path& inpath, const fs::pa
         mTargets.push_back(target);
 }
 
-void SlimyTube::VideoTranscoder::transcode() {
+void SlimyTube::VideoTranscoder::transcode(VideoRotation rotation) {
     AVRational video, audio;
     mDecoder.getTimeBase(video, audio);
 
     for(const VideoTarget& target : mTargets)
-        mEncoders.emplace_back(mOutPath / std::to_string(target.height), target, video, audio);
+        mEncoders.emplace_back(mOutPath / std::to_string(target.height), target, video, audio, rotation);
 
     mDecoder.getFrames(
         std::bind(&VideoTranscoder::onVideoFrame, this, std::placeholders::_1),
@@ -211,8 +211,26 @@ void SlimyTube::TranscodeManager::worker() {
                 double rotation;
                 transcoder.getDecoder().getMetaData(width, height, bit_rate, rotation);
 
-                transcoder.mTargets = std::move(ResolutionUtility::GetForVideo({width, height}, bit_rate));
-                transcoder.transcode();
+                // Change angle to 0..359
+                while(rotation <= 0)
+                    rotation += 360;
+                rotation = std::fmod(rotation, 360);
+
+                VideoRotation rot;
+                switch(static_cast<int32_t>(rotation)) {
+                    case 0:
+                    default: rot = VideoRotation::r0; break;
+                    case 90: rot = VideoRotation::r90; break;
+                    case 180: rot = VideoRotation::r180; break;
+                    case 270: rot = VideoRotation::r270; break;
+                }
+
+                transcoder.mTargets = std::move(
+                    ResolutionUtility::GetForVideo((rot == VideoRotation::r90 || rot == VideoRotation::r270)
+                        ? resolution_t{height, width}
+                        : resolution_t{width, height},
+                        bit_rate));
+                transcoder.transcode(rot);
 
                 video_mapper.updateBy(
                     {Videos::Cols::_state, Videos::Cols::_resolutions, Videos::Cols::_length},
