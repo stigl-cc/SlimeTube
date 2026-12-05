@@ -56,6 +56,13 @@ namespace SlimyTube {
     typedef std::function<void(weak_frame_ptr_t frame)> video_callback_t;
     typedef std::function<void(weak_frame_ptr_t frame)> audio_callback_t;
 
+    enum struct VideoRotation {
+        r0,
+        r90,
+        r180,
+        r270,
+    };
+
     typedef int dimension_t;
     struct resolution_t { dimension_t w, h; };
 

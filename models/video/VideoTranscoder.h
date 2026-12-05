@@ -41,7 +41,7 @@ namespace SlimyTube {
         std::vector<VideoTarget> mTargets;
 
         VideoTranscoder(const std::filesystem::path& inpath, const std::filesystem::path& outpath, const std::vector<VideoTarget>& targets = {});
-        void transcode();
+        void transcode(VideoRotation rotation);
         const VideoDecoder& getDecoder() const;
         void setFirstFrameCallback(std::function<void(const frame_ptr_t)> f);
 

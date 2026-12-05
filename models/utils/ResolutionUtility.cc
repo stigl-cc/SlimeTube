@@ -26,26 +26,28 @@ void SlimyTube::ResolutionUtility::CheckLimits(resolution_t res, resolution_t ho
 std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(resolution_t res, int bitrate) {
     const Settings& settings = Settings::getInstance();
 
+    bool is_horizontal = res.w >= res.h;
     resolution_t horizontal = {
         std::max(res.w, res.h),
         std::min(res.w, res.h),
     };
-
-    bool is_horizontal = res.w >= res.h;
 
     ResolutionUtility::CheckLimits(res, horizontal, settings);
 
     std::pair<int, int> selected_ratio = ResolutionUtility::GetRatio(horizontal, settings);
 
     std::vector<VideoTarget> result = {};
-    // aspect ratio unsupported
+    // aspect ratio unsupported - if allowed return original video res
     if(selected_ratio.first == 0) {
+
+        float aspect_ratio = static_cast<float>(res.w) / res.h;
+        if(aspect_ratio > settings.limits.aspectRatio || aspect_ratio < 1 / settings.limits.aspectRatio)
+            throw video_proc_error(true, "bad aspect ratio");
         if(!settings.allow_unlisted_ratios)
             throw video_proc_error(true, "bad aspect ratio");
 
-        if(res.w <= settings.limits.max_encode.w && res.h <= settings.limits.max_encode.h) {
+        if(res.w <= settings.limits.max_encode.w && res.h <= settings.limits.max_encode.h)
             result.emplace_back(res.w, res.h, std::min(settings.limits.max_unlisted_br, bitrate), settings.audio_bitrate, settings.audio_samprate);
-        }
         return result;
     }
 
@@ -68,8 +70,8 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
     }
 
     result.emplace_back(
-        selected_target.width,
-        selected_target.height,
+        is_horizontal ? selected_target.width : selected_target.height,
+        is_horizontal ? selected_target.height : selected_target.width,
         std::min(selected_target.max_bitrate, bitrate),
         settings.audio_bitrate,
         settings.audio_samprate
@@ -78,8 +80,8 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
     for(size_t also_encode : selected_target.also_encode) {
         const SupportedTarget& also_target = settings.supported_targets[also_encode];
         result.emplace_back(
-            also_target.width,
-            also_target.height,
+            is_horizontal ? also_target.width : also_target.height,
+            is_horizontal ? also_target.height : also_target.width,
             std::min(also_target.max_bitrate, bitrate),
             settings.audio_bitrate,
             settings.audio_samprate

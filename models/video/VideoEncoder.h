@@ -45,9 +45,10 @@ namespace SlimyTube {
         AVCodecParameters mAudioCodecParams;
         AVCodecParameters mVideoCodecParams;
 
+        VideoRotation mRotation;
         void openOutput(const std::string& path, const AVCodecParameters& videoParams, const AVCodecParameters& audioParams);
         void setupCodec(AVCodecParameters params, const AVCodec*& codec, codec_cxt_ptr_t& codecContext);
-        void setupVideoFilter(AVRational targetFps);
+        void setupVideoFilter(AVRational targetFps, resolution_t sourceRes);
         void setupAudioFilter(int srcRate, AVSampleFormat srcFormat, const AVChannelLayout& srcLayout);
 
         VideoTarget mTarget;
@@ -60,7 +61,8 @@ namespace SlimyTube {
             const std::string& path,
             const VideoTarget& target,
             AVRational videoTimeBase,
-            AVRational audioTimeBase);
+            AVRational audioTimeBase,
+            VideoRotation rotation);
 
         VideoEncoder(VideoEncoder&&);
         VideoEncoder(const VideoEncoder&) = delete;

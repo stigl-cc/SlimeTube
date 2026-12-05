@@ -90,7 +90,7 @@ void SlimyTube::VideoEncoder::setupCodec(AVCodecParameters params, const AVCodec
         throw video_proc_error(false, "open codec");
 }
 
-void SlimyTube::VideoEncoder::setupVideoFilter(AVRational targetFps) {
+void SlimyTube::VideoEncoder::setupVideoFilter(AVRational targetFps, resolution_t sourceRes) {
     int ret;
     mVideoFilterGraph.reset(avfilter_graph_alloc());
     if(!mVideoFilterGraph)
@@ -101,15 +101,24 @@ void SlimyTube::VideoEncoder::setupVideoFilter(AVRational targetFps) {
 
     const std::string in_args = std::format(
         "video_size={}x{}:pix_fmt={}:time_base={}/{}:pixel_aspect=1/1",
-        mTarget.width, mTarget.height,
+        sourceRes.w, sourceRes.h,
         av_get_pix_fmt_name(static_cast<AVPixelFormat>(mVideoCodecParams.format)),
         mVideoSourceTimeBase.num, mVideoSourceTimeBase.den
     );
 
+    std::string filter_transpose;
+    switch(mRotation) {
+        case VideoRotation::r0:   break;
+        case VideoRotation::r90:  filter_transpose = "transpose=2,"; break;
+        case VideoRotation::r180: filter_transpose = "transpose=2,transpose=2,"; break;
+        case VideoRotation::r270: filter_transpose = "transpose=1,"; break;
+    }
+
     const std::string args = std::format(
-        "fps={}/{},scale={}:{}",
+        "{}fps={}/{},scale={}:-2",
+        filter_transpose,
         targetFps.num, targetFps.den,
-        mTarget.width, mTarget.height
+        mTarget.width
     );
 
     // source filter
@@ -225,10 +234,12 @@ void SlimyTube::VideoEncoder::setupAudioFilter(int srcRate, AVSampleFormat srcFo
 
 SlimyTube::VideoEncoder::VideoEncoder(const std::string& path, const VideoTarget& target,
     AVRational videoTimeBase,
-    AVRational audioTimeBase)
+    AVRational audioTimeBase,
+    VideoRotation rotation)
     : mAudioSourceTimeBase(audioTimeBase),
       mVideoSourceTimeBase(videoTimeBase),
-      mTarget(target) {
+      mTarget(target),
+      mRotation(rotation) {
     mVideoCodecParams = {
         .codec_type = AVMEDIA_TYPE_VIDEO,
         .codec_id = target.videoCodec,
@@ -279,6 +290,7 @@ SlimyTube::VideoEncoder::VideoEncoder(VideoEncoder&& other) {
     mVideoFilterContextSink = std::move(other.mVideoFilterContextSink);
 
     mTarget = std::move(other.mTarget);
+    mRotation = std::exchange(other.mRotation, {});
 }
 
 SlimyTube::VideoEncoder& SlimyTube::VideoEncoder::operator=(VideoEncoder&& other) {
@@ -307,6 +319,7 @@ SlimyTube::VideoEncoder& SlimyTube::VideoEncoder::operator=(VideoEncoder&& other
     mVideoFilterContextSink = std::move(other.mVideoFilterContextSink);
 
     mTarget = std::move(other.mTarget);
+    mRotation = std::exchange(other.mRotation, {});
     return *this;
 }
 
@@ -341,7 +354,7 @@ void SlimyTube::VideoEncoder::putVideoFrame(const frame_ptr_t& frame) {
     int ret;
     if(frame) {
         if(!mVideoFilterGraph)
-            setupVideoFilter({Settings::getInstance().encoder_frame_rate, 1});
+            setupVideoFilter({Settings::getInstance().encoder_frame_rate, 1}, {frame->width, frame->height});
 
         ret = av_buffersrc_add_frame_flags(mVideoFilterContextSource.get(), frame.get(), AV_BUFFERSRC_FLAG_KEEP_REF);
         if(ret < 0)
