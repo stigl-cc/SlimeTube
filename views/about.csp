@@ -52,6 +52,7 @@
 
                 Email: <a href="mailto:slime.tube@ireview.games">slime.tube@ireview.games</a> <br />
                 GitHub: <a href="https://github.com/stigl-cc/SlimeTube">stigl-cc/SlimeTube</a> <br />
+                RSS Feed: <a href="/videos.xml">at /videos.xml</a> <br />
             </div>
         </div>
         <%view footer %>
