@@ -1,6 +1,5 @@
 #include "VideoDecoder.h"
 #include "VideoTypes.h"
-#include <libavutil/mathematics.h>
 #include <models/video/VideoTranscoder.h>
 
 extern "C" {
@@ -11,6 +10,8 @@ extern "C" {
 #include <libavformat/avformat.h>
 #include <libavutil/error.h>
 #include <libavutil/avutil.h>
+#include <libavformat/avformat.h>
+#include <libavutil/display.h>
 }
 
 #include <string>
@@ -140,13 +141,19 @@ void SlimyTube::VideoDecoder::getTimeBase(AVRational& video, AVRational& audio) 
     else audio = {1, 1};
 }
 
-void SlimyTube::VideoDecoder::getMetaData(int& width, int& height, int& bitRate) const {
+void SlimyTube::VideoDecoder::getMetaData(int& width, int& height, int& bitRate, double& rotation) const {
     width = mFormatContext->streams[mVideoStreamIndex]->codecpar->width;
     height = mFormatContext->streams[mVideoStreamIndex]->codecpar->height;
     bitRate = mFormatContext->streams[mVideoStreamIndex]->codecpar->bit_rate;
 
     if(!width || !height || !bitRate)
         throw video_proc_error(true, "getting video width/height");
+
+    const AVPacketSideData* rotation_matrix;
+    if((rotation_matrix = av_packet_side_data_get(mVideoCodecContext->coded_side_data, mVideoCodecContext->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX)))
+        rotation = av_display_rotation_get(reinterpret_cast<int32_t*>(rotation_matrix->data));
+    else
+        rotation = 0.0000;
 }
 
 int SlimyTube::VideoDecoder::getLength() const {

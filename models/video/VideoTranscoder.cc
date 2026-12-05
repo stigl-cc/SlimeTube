@@ -208,7 +208,8 @@ void SlimyTube::TranscodeManager::worker() {
                 }
 
                 int width, height, bit_rate;
-                transcoder.getDecoder().getMetaData(width, height, bit_rate);
+                double rotation;
+                transcoder.getDecoder().getMetaData(width, height, bit_rate, rotation);
 
                 transcoder.mTargets = std::move(ResolutionUtility::GetForVideo({width, height}, bit_rate));
                 transcoder.transcode();

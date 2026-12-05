@@ -36,7 +36,7 @@ namespace SlimyTube {
 
         void getFrames(video_callback_t videoCallback, audio_callback_t audioCallback);
         void getTimeBase(AVRational& video, AVRational& audio) const;
-        void getMetaData(int& width, int& height, int& bitRate) const;
+        void getMetaData(int& width, int& height, int& bitRate, double& rotation) const;
         int getLength() const;
     };
 }
