@@ -44,7 +44,7 @@ namespace SlimyTube {
         gmtime_r(&time, &tm);
 
         char time_buf[30], time_buflen;
-        strftime(time_buf, 30, "%a, %d %b %Y %T UTC", &tm);
+        strftime(time_buf, 30, "%a, %d %b %Y %T GMT", &tm);
 
         time_buflen = strlen(time_buf);
 
