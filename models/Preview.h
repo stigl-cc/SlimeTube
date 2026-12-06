@@ -43,7 +43,7 @@ namespace SlimyTube {
                 drogon::HttpViewData::htmlTranslate(row[1].as<std::string>()),
                 drogon::HttpViewData::htmlTranslate(row[2].as<std::string>()),
                 drogon::HttpViewData::htmlTranslate(row[3].as<std::string>()),
-                FormatUtil::FormatAge(row[4].as<int64_t>())
+                FormatUtil::FormatTime(row[4].as<int64_t>())
             );
         }
     };

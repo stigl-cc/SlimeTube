@@ -5,6 +5,7 @@
     <description>Feed of the most recent videos on [[title]].</description>
     <link>[[url]]</link>
     <language>en-us</language>
+    <pubDate>[[date]]</pubDate>
     <atom:link href="[[url]]/videos.xml" rel="self" type="application/rss+xml" />
 
     <image>
@@ -23,6 +24,7 @@
 
       <link>[[url]]/watch/{%preview.id%}</link>
       <guid>[[url]]/watch/{%preview.id%}</guid>
+      <pubDate>{%preview.creation_time%}</pubDate>
       <enclosure url="[[url]]/rsc/thumbnail/{%preview.id%}" length="0" type="image/jpeg" />
     </item>
     <%c++ }%>

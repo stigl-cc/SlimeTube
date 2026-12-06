@@ -33,6 +33,9 @@ void SlimyTube::RSSController::feed(const HttpRequestPtr& req, std::function<voi
     createRecentVideos(mSettings.limits.max_rss_results, feed_previews);
 
     HttpViewData data = mSettings.getData();
+
+    // order matters here, feed_previews moved out of
+    data.insert("date", feed_previews.size() ? feed_previews[0].creation_time : "");
     data.insert("feed_previews", std::move(feed_previews));
     data.insert("url", mSettings.url);
 

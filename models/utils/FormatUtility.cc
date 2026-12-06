@@ -1,4 +1,6 @@
 #include "utils/TimeUtility.h"
+#include <cstring>
+#include <ctime>
 #include <models/utils/FormatUtility.h>
 #include <iomanip>
 #include <charconv>
@@ -31,6 +33,18 @@ namespace SlimyTube {
         // add unit mark
         *result.ptr++ = used_unit.second;
         return std::string(age_str, result.ptr);
+    }
+
+    std::string FormatUtil::FormatTime(int64_t unixTime) {
+        time_t& time = unixTime;
+        char time_buf[26], time_buflen;
+        ctime_r(&time, time_buf);
+        time_buflen = strlen(time_buf);
+
+        if(time_buflen && time_buf[time_buflen - 1] == '\n')
+            time_buf[time_buflen - 1] = '\0';
+
+        return time_buf;
     }
 
     std::string FormatUtil::FormatViewCount(int64_t viewCount) {

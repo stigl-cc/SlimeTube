@@ -33,6 +33,7 @@ namespace SlimyTube {
 
         public:
         static std::string FormatAge(int64_t uploadTime);
+        static std::string FormatTime(int64_t unixTime);
         static std::string FormatViewCount(int64_t viewCount);
         static std::string FormatVideoLength(int64_t length);
     };
