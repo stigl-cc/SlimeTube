@@ -1,10 +1,12 @@
-#include "utils/TimeUtility.h"
 #include <cstring>
 #include <ctime>
 #include <models/utils/FormatUtility.h>
+#include <utils/TimeUtility.h>
 #include <iomanip>
 #include <charconv>
 #include <stdexcept>
+#include <string_view>
+#include <langinfo.h>
 
 namespace SlimyTube {
     std::string FormatUtil::FormatAge(int64_t uploadTime) {
@@ -35,12 +37,15 @@ namespace SlimyTube {
         return std::string(age_str, result.ptr);
     }
 
+    // Format time for RSS according to RFC822 (RFC733 before?)
     std::string FormatUtil::FormatTime(int64_t unixTime) {
         time_t& time = unixTime;
         tm tm;
-        char time_buf[26], time_buflen;
+        gmtime_r(&time, &tm);
 
-        asctime_r(gmtime_r(&time, &tm), time_buf);
+        char time_buf[30], time_buflen;
+        strftime(time_buf, 30, "%a, %d %b %Y %T UTC", &tm);
+
         time_buflen = strlen(time_buf);
 
         if(time_buflen && time_buf[time_buflen - 1] == '\n')
