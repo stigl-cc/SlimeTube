@@ -19,9 +19,27 @@
                 <div id="channel-results">
                     <%c++
                         const std::vector<SlimyTube::Channel>& channels = @@.get<std::vector<SlimyTube::Channel>>("channels");
-                        for(const SlimyTube::Channel& channel : channels) { %>
-                    <a class="channel-link" href="/channel/{%channel.id%}">{%channel.name%}</a> - {%channel.total_views%} total views - {%channel.total_videos%} videos<br>
-                    <%c++ } if(channels.empty()) { %>
+                        if(!channels.empty()) { %>
+                    <table class="search-channels-table">
+                        <colgroup>
+                            <col width="30ch">
+                            <col width="10ch">
+                            <col width="10ch">
+                        </colgroup>
+                        <tr class="search-channels-header">
+                            <th class="search-channels-name-header">name</th>
+                            <th class="search-channels-other-header">videos</th>
+                            <th class="search-channels-other-header">views</th>
+                        </tr>
+                        <%c++ for(const SlimyTube::Channel& channel : channels) { %>
+                        <tr>
+                            <td class="search-channels-name"><a class="channel-link" href="/channel/{%channel.id%}">{%channel.name%}</a></td>
+                            <td class="search-channels-videos">{%channel.total_videos%}</td>
+                            <td class="search-channels-views">{%channel.total_views%}</td>
+                        </tr>
+                        <%c++ } %>
+                    </table>
+                    <%c++ } else { %>
                     No channels found.
                     <%c++ } %>
                 </div>

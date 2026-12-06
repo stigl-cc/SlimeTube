@@ -34,3 +34,41 @@ label {
     flex-shrink: 0;
     max-width: 50%;
 }
+
+.search-channels-table {
+    max-width: 100%;
+    min-width: 30%;
+    width: 700px;
+    margin: 0;
+    padding: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.search-channels-table-column {
+    margin: 0;
+    padding: 0;
+}
+
+.search-channels-name-header {
+    text-align: left;
+}
+
+.search-channels-other-header {
+    text-align: right;
+}
+
+.search-channels-name {
+}
+
+.search-channels-videos {
+    text-align: right;
+}
+
+.search-channels-name, .search-channels-videos, .search-channels-views {
+    padding: 0;
+}
+
+.search-channels-views {
+    text-align: right;
+}
