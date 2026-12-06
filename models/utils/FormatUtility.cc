@@ -37,8 +37,10 @@ namespace SlimyTube {
 
     std::string FormatUtil::FormatTime(int64_t unixTime) {
         time_t& time = unixTime;
+        tm tm;
         char time_buf[26], time_buflen;
-        ctime_r(&time, time_buf);
+
+        asctime_r(gmtime_r(&time, &tm), time_buf);
         time_buflen = strlen(time_buf);
 
         if(time_buflen && time_buf[time_buflen - 1] == '\n')
