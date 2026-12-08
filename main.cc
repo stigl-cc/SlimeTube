@@ -66,7 +66,7 @@ const std::vector<std::pair<std::string, std::string>> ssl_commands {
 };
 
 const std::vector<std::pair<std::string, std::string>> static_file_headers {
-    { "Access-Control-Allow-Origin", "*" },
+
 };
 
 int main(int argc, char** argv) {
