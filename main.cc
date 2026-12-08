@@ -113,7 +113,7 @@ int main(int argc, char** argv) {
         .setBrStatic(true)
         .enableGzip(true)
         .enableBrotli(false)
-        .setStaticFilesCacheTime(600)
+        .setStaticFilesCacheTime(TimeConstants::day)
         .enableSendfile(true);
 
     app()
