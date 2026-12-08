@@ -118,9 +118,7 @@ int main(int argc, char** argv) {
 
     app()
         .setClientMaxBodySize(10'485'760)
-        .setClientMaxMemoryBodySize(10'485'760)
-        .setMaxConnectionNum(100'000)
-        .setMaxConnectionNumPerIP(100'000);
+        .setClientMaxMemoryBodySize(10'485'760);
 
     // Take care of deleted videos every hour
     app().getLoop()

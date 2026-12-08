@@ -22,6 +22,9 @@
         "handle_sig_term": true,
         "relaunch_on_error": false,
 
+        "max_connections": 100000,
+        "max_connections_per_ip": 0,
+
         "log": {
             "log_path": "",
             "logfile_base_name": "",
