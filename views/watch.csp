@@ -60,7 +60,7 @@
                     </div>
                     <div id="video-statline">
                         <div class="video-stat" id="video-views">[[video_views]] views</div>
-                        <div class="video-stat" id="video-age">[[video_age]] ago</div>
+                        <div class="video-stat" id="video-age" title="[[video_date]]">[[video_age]] ago</div>
                         <a class="video-stat" id="video-channel" href="/channel/[[video_channel_id]]" title="[[video_channel_name]]">[[video_channel_name]]</a>
                     </div>
                     <hr>

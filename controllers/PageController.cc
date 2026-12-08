@@ -128,7 +128,8 @@ void SlimyTube::PageController::watch(const HttpRequestPtr& req, std::function<v
         title = HttpViewData::htmlTranslate(video_ref.getValueOfTitle()),
         desc = HttpViewData::htmlTranslate(video_ref.getValueOfDescription()),
         user_name = HttpViewData::htmlTranslate(channel.getValueOfName()),
-        user_id = std::to_string(channel.getValueOfId());
+        user_id = std::to_string(channel.getValueOfId()),
+        dateStr = FormatUtil::FormatPublishTime(video_ref.getValueOfCreationTime());
 
     // find available resolution
     vector<uint16_t> resolutions = ResolutionUtility::GetResolutions(video_ref);
@@ -154,6 +155,7 @@ void SlimyTube::PageController::watch(const HttpRequestPtr& req, std::function<v
     data.insert("video_views", viewCountStr);
     data.insert("video_age", ageStr);
     data.insert("video_title", title);
+    data.insert("video_date", dateStr);
     data.insert("video_description", desc);
     data.insert("video_channel_name", user_name);
     data.insert("video_channel_id", user_id);

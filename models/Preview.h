@@ -31,20 +31,21 @@ namespace SlimyTube {
     };
 
     struct RSSPreview {
+        static constexpr size_t creation_time_len = 30;
         std::string id;
         std::string title;
         std::string description;
         std::string channel;
-        std::string creation_time;
+        char creation_time[creation_time_len];
 
         static inline void emplace(const drogon::orm::Row& row, std::vector<RSSPreview>& previews) {
-            previews.emplace_back(
+            RSSPreview& preview = previews.emplace_back(
                 row[0].as<std::string>(),
                 drogon::HttpViewData::htmlTranslate(row[1].as<std::string>()),
                 drogon::HttpViewData::htmlTranslate(row[2].as<std::string>()),
-                drogon::HttpViewData::htmlTranslate(row[3].as<std::string>()),
-                FormatUtil::FormatTime(row[4].as<int64_t>())
+                drogon::HttpViewData::htmlTranslate(row[3].as<std::string>())
             );
+            FormatUtil::FormatRSSTime(row[4].as<int64_t>(), preview.creation_time);
         }
     };
 

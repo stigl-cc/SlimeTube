@@ -37,14 +37,21 @@ namespace SlimyTube {
     }
 
     // Format time for RSS according to RFC822 (RFC733 before?)
-    std::string FormatUtil::FormatTime(int64_t unixTime) {
+    void FormatUtil::FormatRSSTime(int64_t unixTime, char* time_buf) {
         time_t& time = unixTime;
         tm tm;
         gmtime_r(&time, &tm);
 
-        char time_buf[30];
         strftime(time_buf, 30, "%a, %d %b %Y %T GMT", &tm);
+    }
 
+    std::string FormatUtil::FormatPublishTime(int64_t unixTime) {
+        char time_buf[30];
+        time_t& time = unixTime;
+        tm tm;
+        gmtime_r(&time, &tm);
+
+        strftime(time_buf, 30, "%d %b %Y %T UTC", &tm);
         return time_buf;
     }
 
