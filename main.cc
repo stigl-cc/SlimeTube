@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
         .setUploadPath("../data/uploads")
         .setDocumentRoot("./static/")
         .setImplicitPageEnable(false)
-        .enableSession(604'800, Cookie::SameSite::kLax, "SessionId", 2'628'000); // timeout = week, max_age = month
+        .enableSession(TimeConstants::week, Cookie::SameSite::kLax, "SessionId", TimeConstants::month);
 
     app()
         .setGzipStatic(true)
