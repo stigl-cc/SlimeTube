@@ -1,21 +1,22 @@
 <%inc #include <models/Preview.h> %>
+<%c++ const SlimyTube::Video& video = @@.get<SlimyTube::Video>("video"); %>
 <!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <meta name="description" content="Watch '[[video_title]]' by '[[video_channel_name]]' on [[title]]. '[[video_description]]'.">
+        <meta name="description" content="Watch '{%video.title%}' by '{%video.user_name%}' on [[title]]. '{%video.description%}'.">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>[[title]] - [[video_title]]</title>
+        <title>[[title]] - {%video.title%}</title>
 
         <meta property="og:type" content="video.other" />
-        <meta property="og:title" content="[[video_title]]" />
-        <meta property="og:description" content="[[video_description]]" />
+        <meta property="og:title" content="{%video.title%}" />
+        <meta property="og:description" content="{%video.description%}" />
         <meta property="og:url" content="[[url]]/watch/[[video_id]]" />
         <meta property="og:image" content="[[url]]/rsc/thumbnail/[[video_id]]" />
         <meta property="og:site_name" content="[[title]]" />
-        <meta property="video:actor" content="[[url]]/channel/[[video_channel_id]]" />
-        <meta property="profile:username" content="[[video_channel_name]]" />
+        <meta property="video:actor" content="[[url]]/channel/{%video.user_id%}" />
+        <meta property="profile:username" content="{%video.user_name%}" />
 
         <link rel="stylesheet" type="text/css" href="/styles.css">
         <link rel="stylesheet" type="text/css" href="/watch.css">
@@ -41,7 +42,7 @@
                 </video>
 
                 <div id="video-info-section">
-                    <div id="video-title" title="[[video_title]]">[[video_title]]</div>
+                    <div id="video-title" title="{%video.title%}">{%video.title%}</div>
                     <div id="video-controls">
                         <select onchange= "change_playback_quality()" id="quality-selector">
                             <%c++ auto resolutions = @@.get<std::vector<std::string>>("resolutions");
@@ -59,12 +60,12 @@
                         </select>
                     </div>
                     <div id="video-statline">
-                        <div class="video-stat" id="video-views">[[video_views]] views</div>
-                        <div class="video-stat" id="video-age" title="[[video_date]]">[[video_age]] ago</div>
-                        <a class="video-stat" id="video-channel" href="/channel/[[video_channel_id]]" title="[[video_channel_name]]">[[video_channel_name]]</a>
+                        <div class="video-stat" id="video-views">{%video.views_str%} views</div>
+                        <div class="video-stat" id="video-age" title="{%video.date_str%}">{%video.age_str%} ago</div>
+                        <a class="video-stat" id="video-channel" href="/channel/{%video.user_id%}" title="{%video.user_name%}">{%video.user_name%}</a>
                     </div>
                     <hr>
-                    <div id="video-description" title="[[video_description]]">[[video_description]]</div>
+                    <div id="video-description" title="{%video.description%}">{%video.description%}</div>
                 </div>
 
                 <div id="comment-section">

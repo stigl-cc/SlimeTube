@@ -44,7 +44,8 @@ namespace SlimyTube {
         recommended_query   = "SELECT v.id, v.length, v.title, u.name, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND v.id != $2 ORDER BY RANDOM() LIMIT $3;",
         search_videos_query = "SELECT v.id, v.length, v.title, u.name, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND (v.title LIKE $2 OR v.description LIKE $2) ORDER BY creation_time DESC LIMIT $3;",
         search_users_query = "SELECT u.id, u.name, SUM(v.views), COUNT(v.id) FROM users AS u LEFT OUTER JOIN videos AS v ON u.id = v.channel AND v.state = $1 WHERE u.name LIKE $2 GROUP BY u.id ORDER BY name LIMIT $3;",
-        get_comments_query = "SELECT c.channel, c.creation_time, c.content, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;";
+        get_comments_query = "SELECT c.channel, c.creation_time, c.content, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;",
+        get_video_query = "SELECT v.title, v.description, u.id, u.name, v.views, v.creation_time, v.resolutions FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND v.id = $2;";
 };
 
 // TODO: Add some sort of smarter algorithm
@@ -116,29 +117,20 @@ void SlimyTube::PageController::privacy(const HttpRequestPtr& req, std::function
 void SlimyTube::PageController::watch(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&respond, const string& video_id) const {
     HttpViewData data = mSettings.getData();
 
-    std::optional<Videos> video = RecordManager::getVideoIfExists(video_id);
-    if(!video.has_value())
+    DbClientPtr db = SlimyTube::RecordManager::getDbClient();
+    Result queried_video = db->execSqlSync(get_video_query.data(), static_cast<int32_t>(VideoState::Ready), video_id);
+    if(queried_video.empty())
         return(void) error(std::move(respond), HttpStatusCode::k404NotFound, "/");
 
-    const Videos& video_ref = video.value();
-    const Users& channel = video_ref.getUser(RecordManager::getDbClient());
-    const string
-        viewCountStr = FormatUtil::FormatViewCount(video_ref.getValueOfViews()),
-        ageStr = FormatUtil::FormatAge(video_ref.getValueOfCreationTime()),
-        title = HttpViewData::htmlTranslate(video_ref.getValueOfTitle()),
-        desc = HttpViewData::htmlTranslate(video_ref.getValueOfDescription()),
-        user_name = HttpViewData::htmlTranslate(channel.getValueOfName()),
-        user_id = std::to_string(channel.getValueOfId()),
-        dateStr = FormatUtil::FormatPublishTime(video_ref.getValueOfCreationTime());
+    vector<uint16_t> resolutions;
+    const Video video = Video::emplace(queried_video[0], resolutions);
 
     // find available resolution
-    vector<uint16_t> resolutions = ResolutionUtility::GetResolutions(video_ref);
     vector<string> resolutions_str;
     for(uint16_t resolution : resolutions)
         resolutions_str.emplace_back(std::to_string(resolution));
 
     vector<Comment> comments;
-    DbClientPtr db = RecordManager::getDbClient();
     const Result found_comments = db->execSqlSync(get_comments_query.data(), video_id);
     for(const Row& comment : found_comments)
         Comment::emplace(comment, comments);
@@ -152,13 +144,7 @@ void SlimyTube::PageController::watch(const HttpRequestPtr& req, std::function<v
     data.insert("resolution", req->getParameter("quality"));
     data.insert("resolutions", std::move(resolutions_str));
 
-    data.insert("video_views", viewCountStr);
-    data.insert("video_age", ageStr);
-    data.insert("video_title", title);
-    data.insert("video_date", dateStr);
-    data.insert("video_description", desc);
-    data.insert("video_channel_name", user_name);
-    data.insert("video_channel_id", user_id);
+    data.insert("video", std::move(video));
     data.insert("url", mSettings.url);
 
     respond(HttpResponse::newHttpViewResponse("watch.csp", std::move(data)));

@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-
+#include <models/utils/ResolutionUtility.h>
 #include <models/utils/FormatUtility.h>
 #include <drogon/orm/Row.h>
 #include <drogon/HttpViewData.h>
@@ -27,6 +27,35 @@ namespace SlimyTube {
                 FormatUtil::FormatViewCount(row[4].as<int64_t>()),
                 FormatUtil::FormatAge(row[5].as<int64_t>())
             );
+        }
+    };
+
+    struct Video {
+        std::string title;
+        std::string description;
+
+        int64_t user_id;
+        std::string user_name;
+
+        int64_t views;
+        std::string views_str;
+
+        std::string age_str;
+        std::string date_str;
+
+        static inline Video emplace(const drogon::orm::Row& row, std::vector<uint16_t>& resolutions) {
+            resolutions = ResolutionUtility::GetResolutions(row[6].as<std::vector<char>>());
+            return Video {
+                drogon::HttpViewData::htmlTranslate(row[0].as<std::string>()),
+                drogon::HttpViewData::htmlTranslate(row[1].as<std::string>()),
+
+                row[2].as<int64_t>(),
+                drogon::HttpViewData::htmlTranslate(row[3].as<std::string>()),
+                row[4].as<int64_t>(),
+                FormatUtil::FormatViewCount(row[4].as<int64_t>()),
+                FormatUtil::FormatAge(row[5].as<int64_t>()),
+                FormatUtil::FormatPublishTime(row[5].as<int64_t>()),
+            };
         }
     };
 
