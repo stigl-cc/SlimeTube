@@ -66,7 +66,7 @@ const std::vector<std::pair<std::string, std::string>> ssl_commands {
 };
 
 const std::vector<std::pair<std::string, std::string>> static_file_headers {
-
+    { "Cache-Control", "max-age=604800" },
 };
 
 int main(int argc, char** argv) {
