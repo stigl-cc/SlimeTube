@@ -85,7 +85,7 @@ namespace SlimyTube {
 
         const int32_t
             seconds = length % TimeConstants::minute,
-            minutes = static_cast<int32_t>(length / TimeConstants::minute),
+            minutes = static_cast<int32_t>((length / TimeConstants::minute) % TimeConstants::minutes_hour),
             hours = static_cast<int32_t>(length / TimeConstants::hour);
 
         if(hours)

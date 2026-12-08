@@ -10,6 +10,8 @@ namespace SlimyTube {
             week =     604'800,
             month =  2'628'000,
             year =  31'556'952;
+        constexpr uint64_t
+            minutes_hour =  60;
     };
 
     class TimeUtil {
