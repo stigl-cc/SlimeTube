@@ -5,7 +5,6 @@
 #include <iomanip>
 #include <charconv>
 #include <stdexcept>
-#include <string_view>
 #include <langinfo.h>
 
 namespace SlimyTube {
@@ -43,13 +42,8 @@ namespace SlimyTube {
         tm tm;
         gmtime_r(&time, &tm);
 
-        char time_buf[30], time_buflen;
+        char time_buf[30];
         strftime(time_buf, 30, "%a, %d %b %Y %T GMT", &tm);
-
-        time_buflen = strlen(time_buf);
-
-        if(time_buflen && time_buf[time_buflen - 1] == '\n')
-            time_buf[time_buflen - 1] = '\0';
 
         return time_buf;
     }
