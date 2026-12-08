@@ -83,7 +83,10 @@ void SlimyTube::ResourceController::getThumbnail(const HttpRequestPtr& req, func
 
     fs::path path = fs::weakly_canonical(fs::path(mSettings.videos_dir)) / fs::path(id) / Paths::thumbnail;
     shared_lock lk(getMutexForThumbnail(path));
-    return(void) respond(HttpResponse::newFileResponse(path, "", CT_IMAGE_JPG, "", req));
+
+    HttpResponsePtr res = HttpResponse::newFileResponse(path, "", CT_IMAGE_JPG, "", req);
+    res->addHeader("Cache-Control", "max-age=86400");
+    return(void) respond(std::move(res));
 }
 
 void SlimyTube::ResourceController::editThumbnail(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&respond, const std::string& id) {
@@ -205,6 +208,7 @@ void SlimyTube::ResourceController::getVideo(const HttpRequestPtr& req, function
         case MultiPart: {
             ranges[0].end = std::min<size_t>(ranges[0].start + mSettings.limits.getVideoMaxRange, ranges[0].end);
             res = HttpResponse::newFileResponse(path, ranges[0].start, ranges[0].end - ranges[0].start, true, "", CT_VIDEO_MP4, "video/mp4", req);
+            res->addHeader("Cache-Control", "max-age=604800");
             if(res->getStatusCode() == HttpStatusCode::k200OK)
                 res->setStatusCode(HttpStatusCode::k206PartialContent);
             if(ranges[0].start == 0)
