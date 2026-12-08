@@ -9,6 +9,7 @@
     align-content: flex-start;
     flex-wrap: wrap;
     gap: var(--preview-gap);
+    margin-right: calc(var(--preview-gap) * -1);
 }
 
 .centered-message {
