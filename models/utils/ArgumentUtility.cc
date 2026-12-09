@@ -1,3 +1,6 @@
+#include "video/VideoTranscoder.h"
+#include <drogon/orm/Criteria.h>
+#include <models/ViewCountManager.h>
 #include <models/utils/ArgumentUtility.h>
 #include <models/RecordManager.h>
 #include <models/Settings.h>
@@ -17,7 +20,8 @@ using
 
 constexpr const std::string_view
     all_videos_query = "SELECT v.id, v.state, v.title, v.description, v.size, v.views, v.length, v.creation_time, v.resolutions, v.channel, u.name FROM videos AS v INNER JOIN users AS u ON v.channel = u.id;",
-    all_comments_query = "SELECT c.id, c.creation_time, c.content, c.channel, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;";
+    all_comments_query = "SELECT c.id, c.creation_time, c.content, c.channel, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;",
+    unsized_videos_query = "SELECT id FROM videos WHERE size IS NULL OR size = 0;";
 
 namespace SlimyTube {
     Json::Value createComment(const Row& comment) {
@@ -86,7 +90,27 @@ void SlimyTube::ArgumentUtil::ExportData() {
 }
 
 void SlimyTube::ArgumentUtil::RunMaintenance() {
+    // Relabel sizes for videos
+    const std::filesystem::path& videos_dir = SlimyTube::Settings::getInstance().videos_dir;
+    DbClientPtr db = SlimyTube::RecordManager::getDbClient();
+    Result videos = db->execSqlSync(unsized_videos_query.data());
 
+    Mapper<Videos> video_mapper(db);
+    for(const Row& video : videos) {
+        const std::string& id = video[0].as<std::string>();
+        const std::string& current_job = videos_dir / id;
+        video_mapper.updateBy(
+            { Videos::Cols::_size },
+            drogon::orm::Criteria(Videos::Cols::_id, drogon::orm::CompareOperator::EQ, id),
+            TranscodeManager::getVideoSize(current_job)
+        );
+    }
+
+    // Write views to database
+    ViewCountManager& viewCountManager = ViewCountManager::getInstance();
+    viewCountManager.processViews();
+
+    drogon::app().quit();
 }
 
 std::string SlimyTube::ArgumentUtil::ArgumentValue(string_const *begin, string_const *end, std::string_view arg) {
