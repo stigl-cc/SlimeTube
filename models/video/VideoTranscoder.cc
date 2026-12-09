@@ -136,6 +136,20 @@ inline std::vector<char> encodeHeights(const std::vector<SlimyTube::VideoTarget>
     );
 }
 
+inline size_t getVideoSize(const fs::path& jobPath) {
+    try {
+        size_t total_size = 0;
+        for(fs::recursive_directory_iterator it(jobPath); it != fs::recursive_directory_iterator(); ++it) {
+            if(it->is_regular_file())
+                total_size += it->file_size();
+        }
+        return total_size;
+    } catch (fs::filesystem_error& e) {
+        printf("Error occured while trying to get the size of a video: %s\n", e.what());
+        return 0;
+    }
+}
+
 void SlimyTube::TranscodeManager::editThumbnail(const fs::path& thumbnail_blob, const fs::path& thumbnail) {
     if(!fs::exists(thumbnail_blob))
         return;
@@ -232,15 +246,19 @@ void SlimyTube::TranscodeManager::worker() {
                         bit_rate));
                 transcoder.transcode(rot);
 
+                fs::remove(blob);
+
+                size_t video_size = getVideoSize(path);
+
                 video_mapper.updateBy(
-                    {Videos::Cols::_state, Videos::Cols::_resolutions, Videos::Cols::_length},
+                    {Videos::Cols::_state, Videos::Cols::_resolutions, Videos::Cols::_length, Videos::Cols::_size },
                     Criteria(Videos::Cols::_id, CompareOperator::EQ, current_job),
                     static_cast<int32_t>(VideoState::Ready),
                     encodeHeights(transcoder.mTargets),
-                    transcoder.getDecoder().getLength()
+                    transcoder.getDecoder().getLength(),
+                    video_size
                 );
 
-                fs::remove(blob);
             } catch(const video_proc_error& err) {
                 if(err.isUserCaused) {
                     video_mapper.updateBy(

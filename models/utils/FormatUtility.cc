@@ -36,6 +36,29 @@ namespace SlimyTube {
         return std::string(age_str, result.ptr);
     }
 
+    std::string FormatUtil::FormatSize(uint64_t size) {
+        if(!size)
+            return "null";
+
+        // find appropriate unit
+        std::pair<uint64_t, char> used_unit = { 1, 'B' };
+        for(const std::pair<uint64_t, char>& size_unit : sizeUnits) {
+            if(size >= size_unit.first) {
+                used_unit = size_unit;
+                break;
+            }
+        }
+
+        std::ostringstream ss;
+        ss << std::fixed << std::setprecision(1);
+        ss << (size / static_cast<float>(used_unit.first));
+
+        ss << ' ' << used_unit.second;
+        if(used_unit.second != 'B') ss << "iB";
+
+        return ss.str();
+    }
+
     // Format time for RSS according to RFC822 (RFC733 before?)
     void FormatUtil::FormatRSSTime(int64_t unixTime, char* time_buf) {
         time_t& time = unixTime;

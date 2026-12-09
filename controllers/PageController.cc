@@ -194,7 +194,7 @@ void SlimyTube::PageController::account(const HttpRequestPtr& req, std::function
                 { "title", HttpViewData::htmlTranslate(video.getValueOfTitle()) },
                 { "description", HttpViewData::htmlTranslate(video.getValueOfDescription()) },
                 { "state", std::to_string(video.getValueOfState()) },
-                { "size", "500.0mb" },
+                { "size", FormatUtil::FormatSize(video.getValueOfSize()) },
             });
     }
 

@@ -162,7 +162,6 @@ void SlimyTube::ResourceController::getVideo(const HttpRequestPtr& req, function
             quality_suffix = std::to_string(requested_resolution);
     }
 
-    // TODO: Check quality parameter to determine the suffix of the path
     fs::path path = fs::weakly_canonical(fs::path(mSettings.videos_dir)) / fs::path(id) / quality_suffix;
 
     shared_lock lk(getMutexForVideo(path));
