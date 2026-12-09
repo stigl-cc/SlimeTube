@@ -16,7 +16,9 @@
 namespace fs = std::filesystem;
 using
     drogon::orm::Row,
-    drogon::orm::Result;
+    drogon::orm::Result,
+    drogon::orm::Criteria,
+    drogon::orm::CompareOperator;
 
 constexpr const std::string_view
     all_videos_query = "SELECT v.id, v.state, v.title, v.description, v.size, v.views, v.length, v.creation_time, v.resolutions, v.channel, u.name FROM videos AS v INNER JOIN users AS u ON v.channel = u.id;",
@@ -101,7 +103,7 @@ void SlimyTube::ArgumentUtil::RunMaintenance() {
         const std::string& current_job = videos_dir / id;
         video_mapper.updateBy(
             { Videos::Cols::_size },
-            drogon::orm::Criteria(Videos::Cols::_id, drogon::orm::CompareOperator::EQ, id),
+            Criteria(Videos::Cols::_id, CompareOperator::EQ, id),
             TranscodeManager::getVideoSize(current_job)
         );
     }
@@ -109,6 +111,11 @@ void SlimyTube::ArgumentUtil::RunMaintenance() {
     // Write views to database
     ViewCountManager& viewCountManager = ViewCountManager::getInstance();
     viewCountManager.processViews();
+
+    // Delete deleted videos
+    std::vector<Videos> deleted_videos = video_mapper.findBy(Criteria(Videos::Cols::_state, CompareOperator::EQ, static_cast<int64_t>(VideoState::Deleted)));
+    for(Videos& deleted_video : deleted_videos)
+        RecordManager::deleteVideo(deleted_video);
 
     drogon::app().quit();
 }
