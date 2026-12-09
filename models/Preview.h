@@ -15,6 +15,7 @@ namespace SlimyTube {
         std::string length;
         std::string title;
         std::string channel;
+        int64_t channel_id;
         std::string views;
         std::string age;
 
@@ -24,8 +25,9 @@ namespace SlimyTube {
                 FormatUtil::FormatVideoLength(row[1].as<int64_t>()),
                 drogon::HttpViewData::htmlTranslate(row[2].as<std::string>()),
                 drogon::HttpViewData::htmlTranslate(row[3].as<std::string>()),
-                FormatUtil::FormatViewCount(row[4].as<int64_t>()),
-                FormatUtil::FormatAge(row[5].as<int64_t>())
+                row[4].as<int64_t>(),
+                FormatUtil::FormatViewCount(row[5].as<int64_t>()),
+                FormatUtil::FormatAge(row[6].as<int64_t>())
             );
         }
     };

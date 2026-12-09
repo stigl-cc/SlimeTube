@@ -41,8 +41,8 @@ using
 
 namespace SlimyTube {
     constexpr const std::string_view
-        recommended_query   = "SELECT v.id, v.length, v.title, u.name, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND v.id != $2 ORDER BY RANDOM() LIMIT $3;",
-        search_videos_query = "SELECT v.id, v.length, v.title, u.name, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND (v.title LIKE $2 OR v.description LIKE $2) ORDER BY creation_time DESC LIMIT $3;",
+        recommended_query   = "SELECT v.id, v.length, v.title, u.name, u.id, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND v.id != $2 ORDER BY RANDOM() LIMIT $3;",
+        search_videos_query = "SELECT v.id, v.length, v.title, u.name, u.id, v.views, v.creation_time FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND (v.title LIKE $2 OR v.description LIKE $2) ORDER BY creation_time DESC LIMIT $3;",
         search_users_query = "SELECT u.id, u.name, SUM(v.views), COUNT(v.id) FROM users AS u LEFT OUTER JOIN videos AS v ON u.id = v.channel AND v.state = $1 WHERE u.name LIKE $2 GROUP BY u.id ORDER BY name LIMIT $3;",
         get_comments_query = "SELECT c.channel, c.creation_time, c.content, u.name FROM comments AS c LEFT OUTER JOIN users AS u ON c.channel = u.id WHERE c.video = $1 ORDER BY creation_time DESC;",
         get_video_query = "SELECT v.title, v.description, u.id, u.name, v.views, v.creation_time, v.resolutions FROM videos AS v INNER JOIN users AS u ON v.channel = u.id WHERE v.state = $1 AND v.id = $2;";
@@ -263,6 +263,7 @@ void SlimyTube::PageController::channel(const HttpRequestPtr& req, std::function
             FormatUtil::FormatVideoLength(video.getValueOfLength()),
             HttpViewData::htmlTranslate(video.getValueOfTitle()),
             "", // channel - not neceseary for this
+            0,
             FormatUtil::FormatViewCount(video.getValueOfViews()),
             FormatUtil::FormatAge(video.getValueOfCreationTime())
         );
