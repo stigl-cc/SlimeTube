@@ -160,7 +160,7 @@ void SlimyTube::RecordManager::deleteVideo(const Videos& video) {
 
     std::error_code ec;
     fs::remove_all(settings.videos_dir / video.getValueOfId(), ec);
-    if(ec)
+    if(ec && ec != std::errc::no_such_file_or_directory)
         throw std::runtime_error("fs::remove_all failed " + ec.message());
     video_mapper.deleteByPrimaryKey(video.getPrimaryKey());
 }

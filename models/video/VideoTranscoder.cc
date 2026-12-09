@@ -125,7 +125,7 @@ SlimyTube::TranscodeManager::~TranscodeManager() {
         mWorkerThread.join();
 }
 
-inline std::vector<char> encodeHeights(const std::vector<SlimyTube::VideoTarget>& targets) {
+std::vector<char> SlimyTube::TranscodeManager::encodeHeights(const std::vector<SlimyTube::VideoTarget>& targets) {
     std::vector<uint16_t> resolutions {};
     for(size_t i =0; i < targets.size(); i++)
         resolutions.push_back(htole16(targets[i].height));
@@ -136,7 +136,7 @@ inline std::vector<char> encodeHeights(const std::vector<SlimyTube::VideoTarget>
     );
 }
 
-inline size_t getVideoSize(const fs::path& jobPath) {
+size_t SlimyTube::TranscodeManager::getVideoSize(const fs::path& jobPath) {
     try {
         size_t total_size = 0;
         for(fs::recursive_directory_iterator it(jobPath); it != fs::recursive_directory_iterator(); ++it) {
