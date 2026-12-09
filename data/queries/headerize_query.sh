@@ -18,7 +18,7 @@ echo -e "#pragma once\n#include <array>\n#include <string_view>" > $output_file
 
 IFS=';' read -ra ADDR <<< "$query_oneline"
 length=${#ADDR[@]}
-echo "constexpr std::array<std::string_view, $length> query_$query_name = {" >> $output_file
+echo "constexpr std::array<std::string_view, $length> query_${query_name//./_} = {" >> $output_file
 for i in "${ADDR[@]}"; do
     single_query="$i ;"
     query_counter=$((query_counter + 1))
