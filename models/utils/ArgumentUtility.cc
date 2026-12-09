@@ -85,6 +85,10 @@ void SlimyTube::ArgumentUtil::ExportData() {
     drogon::app().quit();
 }
 
+void SlimyTube::ArgumentUtil::RunMaintenance() {
+
+}
+
 std::string SlimyTube::ArgumentUtil::ArgumentValue(string_const *begin, string_const *end, std::string_view arg) {
     string_const *iterator = std::find(begin, end, arg);
     if(++iterator < end)
@@ -118,6 +122,11 @@ bool SlimyTube::ArgumentUtil::ParseArguments(int argc, string_const* begin) {
 
     if(ArgumentPresent(begin, end, ArgumentStrings::export_data)) {
         drogon::app().registerBeginningAdvice(ExportData);
+        return false;
+    }
+
+    if(ArgumentPresent(begin, end, ArgumentStrings::maintenance)) {
+        drogon::app().registerBeginningAdvice(RunMaintenance);
         return false;
     }
 
