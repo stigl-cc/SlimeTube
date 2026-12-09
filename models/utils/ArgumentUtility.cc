@@ -97,25 +97,29 @@ void SlimyTube::ArgumentUtil::RunMaintenance() {
     DbClientPtr db = SlimyTube::RecordManager::getDbClient();
     Result videos = db->execSqlSync(unsized_videos_query.data());
 
+    size_t size_labeled_videos = 0;
     Mapper<Videos> video_mapper(db);
     for(const Row& video : videos) {
         const std::string& id = video[0].as<std::string>();
         const std::string& current_job = videos_dir / id;
-        video_mapper.updateBy(
+        size_labeled_videos += video_mapper.updateBy(
             { Videos::Cols::_size },
             Criteria(Videos::Cols::_id, CompareOperator::EQ, id),
             TranscodeManager::getVideoSize(current_job)
         );
     }
+    LOG_INFO << "Added size to " << size_labeled_videos << " videos.";
 
     // Write views to database
     ViewCountManager& viewCountManager = ViewCountManager::getInstance();
     viewCountManager.processViews();
+    LOG_INFO << "Unwritten views processed.";
 
     // Delete deleted videos
     std::vector<Videos> deleted_videos = video_mapper.findBy(Criteria(Videos::Cols::_state, CompareOperator::EQ, static_cast<int64_t>(VideoState::Deleted)));
     for(Videos& deleted_video : deleted_videos)
         RecordManager::deleteVideo(deleted_video);
+    LOG_INFO << "Deleted " << deleted_videos.size() << " marked deleted videos.";
 
     drogon::app().quit();
 }
