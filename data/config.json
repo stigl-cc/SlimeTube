@@ -65,7 +65,7 @@
 
             "max_search_results": 100,
             "max_recommended_previews_main": 25,
-            "max_recommended_previews_watch", 5,
+            "max_recommended_previews_watch": 5,
             "max_rss_results": 25,
         },
 
