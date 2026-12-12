@@ -46,7 +46,7 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
             throw video_proc_error(true, "bad aspect ratio");
 
         if(res.w <= settings.limits.max_encode.w && res.h <= settings.limits.max_encode.h)
-            result.emplace_back(res.w, res.h, std::min(settings.limits.max_unlisted_br, bitrate), settings.audio_bitrate, settings.audio_samprate);
+            result.emplace_back(res.w ^ 0b01, res.h ^ 0b01, std::min(settings.limits.max_unlisted_br, bitrate), settings.audio_bitrate, settings.audio_samprate);
         else
             throw video_proc_error(true, "resolution too big");
         return result;
