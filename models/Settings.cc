@@ -13,9 +13,9 @@ bool ensureDirectory(fs::path p) {
     if (!fs::exists(p)) {
         fs::create_directories(p, ec);
         if(ec != std::errc())
-            LOG_ERROR << "Failed to create directory " << fs::weakly_canonical(p) << ": " << ec.message();
+            LOG_ERROR << "Failed to create directory " << fs::weakly_canonical(p).string() << ": " << ec.message();
     } else if (!fs::is_directory(status)) {
-        LOG_ERROR << fs::canonical(p) << ": path exists but is not a directory.";
+        LOG_ERROR << fs::canonical(p).string() << ": path exists but is not a directory.";
         return false;
     }
     return true;
