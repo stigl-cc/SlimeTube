@@ -91,6 +91,24 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
     return result;
 }
 
+// define htole16 for unix and windows
+#if defined(__linux__) || defined(__CYGWIN__)
+#	include <endian.h>
+#elif defined(__WINDOWS__) || defined(_WIN32)
+#	include <winsock2.h>
+#	ifdef __GNUC__
+#		include <sys/param.h>
+#	endif
+#	if BYTE_ORDER == LITTLE_ENDIAN
+#		define htole16(x) (x)
+#		define le16toh(x) (x)
+
+#	elif BYTE_ORDER == BIG_ENDIAN
+#		define htole16(x) __builtin_bswap16(x)
+#		define le16toh(x) __builtin_bswap16(x)
+#	endif
+#endif
+
 std::vector<uint16_t> SlimyTube::ResolutionUtility::GetResolutions(const Videos& video) {
     return GetResolutions(video.getValueOfResolutions());
 }
@@ -103,4 +121,18 @@ std::vector<uint16_t> SlimyTube::ResolutionUtility::GetResolutions(const std::ve
     for(int i =0; i < resolution_count; i++)
         resolutions[i] = le16toh(resolution_shorts[i]);
     return resolutions;
+}
+
+std::vector<char> SlimyTube::ResolutionUtility::EncodeResolutions(const std::vector<uint16_t>& heights) {
+    return std::vector<char>(
+        reinterpret_cast<const char*>(heights.data()),
+        reinterpret_cast<const char*>(heights.data()) + heights.size() * sizeof(uint16_t)
+    );
+}
+
+std::vector<char> SlimyTube::ResolutionUtility::EncodeResolutions(const std::vector<SlimyTube::VideoTarget>& targets) {
+    std::vector<uint16_t> resolutions {};
+    for(size_t i =0; i < targets.size(); i++)
+        resolutions.push_back(htole16(targets[i].height));
+    return EncodeResolutions(resolutions);
 }

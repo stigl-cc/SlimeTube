@@ -13,5 +13,8 @@ namespace SlimyTube {
         static void CheckLimits(resolution_t res, resolution_t horizontal, const Settings& settings);
         static std::vector<uint16_t> GetResolutions(const Videos& video);
         static std::vector<uint16_t> GetResolutions(const std::vector<char>& resolutions_str);
+
+        static std::vector<char> EncodeResolutions(const std::vector<uint16_t>& heights);
+        static std::vector<char> EncodeResolutions(const std::vector<SlimyTube::VideoTarget>& targets);
     };
 };

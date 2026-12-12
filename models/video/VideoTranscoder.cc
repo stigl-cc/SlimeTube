@@ -124,17 +124,6 @@ SlimyTube::TranscodeManager::~TranscodeManager() {
         mWorkerThread.join();
 }
 
-std::vector<char> SlimyTube::TranscodeManager::encodeHeights(const std::vector<SlimyTube::VideoTarget>& targets) {
-    std::vector<uint16_t> resolutions {};
-    for(size_t i =0; i < targets.size(); i++)
-        resolutions.push_back(htole16(targets[i].height));
-
-    return std::vector<char>(
-        reinterpret_cast<char*>(resolutions.data()),
-        reinterpret_cast<char*>(resolutions.data()) + resolutions.size() * sizeof(uint16_t)
-    );
-}
-
 size_t SlimyTube::TranscodeManager::getVideoSize(const fs::path& jobPath) {
     try {
         size_t total_size = 0;
@@ -253,7 +242,7 @@ void SlimyTube::TranscodeManager::worker() {
                     {Videos::Cols::_state, Videos::Cols::_resolutions, Videos::Cols::_length, Videos::Cols::_size },
                     Criteria(Videos::Cols::_id, CompareOperator::EQ, current_job),
                     static_cast<int32_t>(VideoState::Ready),
-                    encodeHeights(transcoder.mTargets),
+                    ResolutionUtility::EncodeResolutions(transcoder.mTargets),
                     transcoder.getDecoder().getLength(),
                     video_size
                 );
