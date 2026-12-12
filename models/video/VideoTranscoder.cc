@@ -53,7 +53,7 @@ void SlimyTube::VideoTranscoder::onAudioFrame(weak_frame_ptr_t weak_frame) {
 }
 
 SlimyTube::VideoTranscoder::VideoTranscoder(const fs::path& inpath, const fs::path& outpath, const std::vector<VideoTarget>& targets)
-    : mDecoder(inpath),
+    : mDecoder(inpath.string()),
       mEncoders(),
       mOutPath(outpath),
       mFirstFrameCallback(nullptr),

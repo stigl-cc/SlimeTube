@@ -27,7 +27,7 @@ void SlimyTube::ImageConverter::decode() {
 
     AVFormatContext* fmt_cxt = nullptr;
     int ret;
-    ret = avformat_open_input(&fmt_cxt, mInPath.c_str(), nullptr, nullptr);
+    ret = avformat_open_input(&fmt_cxt, mInPath.string().c_str(), nullptr, nullptr);
     if(ret < 0)
         throw image_proc_error(true, "open input blob");
 
@@ -133,7 +133,7 @@ void SlimyTube::ImageConverter::encode() {
         format_cxt->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
     if(!(format_cxt->oformat->flags & AVFMT_NOFILE)) {
-        if(avio_open(&format_cxt->pb, mOutPath.c_str(), AVIO_FLAG_WRITE) < 0) {
+        if(avio_open(&format_cxt->pb, mOutPath.string().c_str(), AVIO_FLAG_WRITE) < 0) {
             throw image_proc_error(false, "open output file");
         }
     }

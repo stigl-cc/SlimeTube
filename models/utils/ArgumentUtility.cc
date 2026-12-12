@@ -101,7 +101,7 @@ void SlimyTube::ArgumentUtil::RunMaintenance() {
     Mapper<Videos> video_mapper(db);
     for(const Row& video : videos) {
         const std::string& id = video[0].as<std::string>();
-        const std::string& current_job = videos_dir / id;
+        const fs::path& current_job = videos_dir / id;
         size_labeled_videos += video_mapper.updateBy(
             { Videos::Cols::_size },
             Criteria(Videos::Cols::_id, CompareOperator::EQ, id),
