@@ -39,7 +39,6 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
     std::vector<VideoTarget> result = {};
     // aspect ratio unsupported - if allowed return original video res
     if(selected_ratio.first == 0) {
-
         float aspect_ratio = static_cast<float>(res.w) / res.h;
         if(aspect_ratio > settings.limits.aspectRatio || aspect_ratio < 1 / settings.limits.aspectRatio)
             throw video_proc_error(true, "bad aspect ratio");
@@ -48,6 +47,8 @@ std::vector<SlimyTube::VideoTarget> SlimyTube::ResolutionUtility::GetForVideo(re
 
         if(res.w <= settings.limits.max_encode.w && res.h <= settings.limits.max_encode.h)
             result.emplace_back(res.w, res.h, std::min(settings.limits.max_unlisted_br, bitrate), settings.audio_bitrate, settings.audio_samprate);
+        else
+            throw video_proc_error(true, "resolution too big");
         return result;
     }
 
