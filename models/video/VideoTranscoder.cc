@@ -68,7 +68,7 @@ void SlimyTube::VideoTranscoder::transcode(VideoRotation rotation) {
     mDecoder.getTimeBase(video, audio);
 
     for(const VideoTarget& target : mTargets)
-        mEncoders.emplace_back(mOutPath / std::to_string(target.height), target, video, audio, rotation);
+        mEncoders.emplace_back((mOutPath / std::to_string(target.height)).string(), target, video, audio, rotation);
 
     mDecoder.getFrames(
         std::bind(&VideoTranscoder::onVideoFrame, this, std::placeholders::_1),
