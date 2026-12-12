@@ -1,7 +1,6 @@
 #include "Attributes.h"
 #include <drogon/orm/Criteria.h>
 #include <drogon/orm/Mapper.h>
-#include <endian.h>
 #include <memory>
 #include <models/RecordManager.h>
 #include <models/utils/ResolutionUtility.h>
