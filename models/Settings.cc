@@ -1,5 +1,6 @@
-#include "ViewCountManager.h"
 #include <models/Settings.h>
+#include <models/utils/TimeUtility.h>
+#include <models/ViewCountManager.h>
 #include <models/video/VideoTranscoder.h>
 #include <models/video/VideoTypes.h>
 #include <filesystem>
@@ -77,6 +78,9 @@ int SlimyTube::Settings::parse(Json::Value config) {
     use_embeded_pages = config.get("use_embeded_pages", true).as<bool>();
     allow_anonymous_comments = config.get("allow_anonymous_comments", false).as<bool>();
     allow_user_creation = config.get("allow_user_creation", true).as<bool>();
+
+    clean_up_videos_period = config.get("clean_up_videos_period", TimeConstants::hour).as<int>();
+    view_count_update_period = config.get("view_count_update_period", 120).as<int>();
 
     thumbnail_res = {
         config.get("thumbnail_width", 640).as<dimension_t>(),

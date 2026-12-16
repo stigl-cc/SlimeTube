@@ -51,6 +51,9 @@
         "ffmpeg_log": "data/ffmpeg.log",
         "ffmpeg_log_level": 32,
 
+        "view_count_update_period" : 120,
+        "clean_up_videos_period" : 3600,
+
         "limits" : {
             "max_blob_size": -1,
             "total_user_size": -1,

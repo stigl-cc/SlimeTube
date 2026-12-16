@@ -43,6 +43,9 @@ namespace SlimyTube {
         bool allow_anonymous_comments;
         bool allow_user_creation;
 
+        int view_count_update_period;
+        int clean_up_videos_period;
+
         int audio_bitrate;
         int audio_samprate;
 

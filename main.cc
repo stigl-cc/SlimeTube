@@ -122,19 +122,18 @@ int main(int argc, char** argv) {
 
     // Take care of deleted videos every hour
     app().getLoop()
-        ->runEvery(3'600, cleanupVideos);
+        ->runEvery(settings.clean_up_videos_period, cleanupVideos);
 
     // Start TranscodeManager thread
-    app().getLoop()
-        ->runAfter(1, TranscodeManager::getInstance);
-
-    app().registerBeginningAdvice(createTables);
+    app()
+        .registerBeginningAdvice(TranscodeManager::getInstance)
+        .registerBeginningAdvice(createTables);
 
     ViewCountManager& viewCountManager = ViewCountManager::getInstance();
 
     // Write new views every 120s, as well as before quitting
     app().getLoop()->runEvery(
-        120, std::bind(&ViewCountManager::processViews, &viewCountManager));
+        settings.view_count_update_period, std::bind(&ViewCountManager::processViews, &viewCountManager));
     app().registerQuitAdvice(
         std::bind(&ViewCountManager::processViews, &viewCountManager));
 
