@@ -1,17 +1,20 @@
-#include "video/VideoTranscoder.h"
-#include <drogon/orm/Criteria.h>
-#include <models/ViewCountManager.h>
 #include <models/utils/ArgumentUtility.h>
+
+#include <models/video/VideoTranscoder.h>
+#include <models/ViewCountManager.h>
 #include <models/RecordManager.h>
 #include <models/Settings.h>
 #include <models/utils/ResolutionUtility.h>
 
 #include <fstream>
 #include <filesystem>
-#include <drogon/HttpAppFramework.h>
+
 #include <cstdint>
-#include <drogon/orm/Result.h>
 #include <json/value.h>
+
+#include <drogon/orm/Result.h>
+#include <drogon/orm/Criteria.h>
+#include <drogon/HttpAppFramework.h>
 
 namespace fs = std::filesystem;
 using
@@ -56,7 +59,7 @@ namespace SlimyTube {
         result["state"] = video[1].as<std::string>();
         result["title"] = video[2].as<std::string>();
         result["description"] = video[3].as<std::string>();
-        result["size"] = video[4].isNull() ? -1 : video[3].as<int64_t>();
+        result["size"] = video[4].isNull() ? -1 : video[4].as<int64_t>();
         result["views"] = video[5].as<int64_t>();
         result["length"] = video[6].as<int64_t>();
         result["creation_time"] = video[7].as<int64_t>();
