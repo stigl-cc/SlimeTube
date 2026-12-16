@@ -20,10 +20,6 @@ namespace SlimyTube {
 
         std::mutex mViewQueueMutex;
         view_queue_t mViewQueue;
-        std::string mUnwrittenViewsPath;
-
-        void restoreState();
-        void saveState();
 
         ViewCountManager();
 
@@ -34,11 +30,8 @@ namespace SlimyTube {
         ViewCountManager& operator=(ViewCountManager&&) = delete;
         ViewCountManager& operator=(const ViewCountManager&) = delete;
 
-        ~ViewCountManager();
-
         void processViews();
         void addView(const std::string& id, uint32_t amount = 1);
-        void setCachePath(std::string cachePath);
 
         static ViewCountManager& getInstance();
     };

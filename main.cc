@@ -131,8 +131,12 @@ int main(int argc, char** argv) {
     app().registerBeginningAdvice(createTables);
 
     ViewCountManager& viewCountManager = ViewCountManager::getInstance();
-    app().getLoop()
-        ->runEvery(120, std::bind(&ViewCountManager::processViews, &viewCountManager));
+
+    // Write new views every 120s, as well as before quitting
+    app().getLoop()->runEvery(
+        120, std::bind(&ViewCountManager::processViews, &viewCountManager));
+    app().registerQuitAdvice(
+        std::bind(&ViewCountManager::processViews, &viewCountManager));
 
     app().run();
     return 0;

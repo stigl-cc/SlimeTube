@@ -55,7 +55,6 @@ The setting "custom_config" contains all settings for this app specifically.
 | `salt_length`              | length of user password salts(recommended atleast  16)                                                                                |
 | `ffmpeg_log`               | file where the log for ffmpeg output should go                                                                                        |
 | `ffmpeg_log_level`         | how much ffmpeg should log                                                                                                            |
-| `view_count_cache`         | file where views that did not get written to the database get saved for when application is started                                   |
 | `resolutions`              | list of resolutions that will natively get accepted by encoder*                                                                       |
 | `allow_unlisted_ratios`    | whether to allow encoding of ratios not in the `resolutions` list                                                                     |
 | `encoder_frame_rate`       | what frame rate to encode all videos into                                                                                             |
