@@ -25,8 +25,8 @@ namespace SlimyTube {
         std::array<std::shared_mutex, mutexCount> videoMutexes;
         std::array<std::shared_mutex, mutexCount> thumbnailMutexes;
 
-        std::shared_mutex& getMutexForThumbnail(const std::string& key);
-        std::shared_mutex& getMutexForVideo(const std::string& key);
+        std::shared_mutex& getMutexForThumbnail(const std::filesystem::path::string_type& key);
+        std::shared_mutex& getMutexForVideo(const std::filesystem::path::string_type& key);
 
         std::optional<drogon::HttpStatusCode> videoIdExists(const std::string& id) const;
         std::optional<drogon::HttpStatusCode> videoIdWritableAndExists(const std::string& id, const HttpRequestPtr& req, drogon_model::SlimyTube::Videos& video_ref) const;

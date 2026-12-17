@@ -1,7 +1,6 @@
 #include "Attributes.h"
 #include <drogon/orm/Criteria.h>
 #include <drogon/orm/Mapper.h>
-#include <endian.h>
 #include <memory>
 #include <models/RecordManager.h>
 #include <models/utils/ResolutionUtility.h>
@@ -54,7 +53,7 @@ void SlimyTube::VideoTranscoder::onAudioFrame(weak_frame_ptr_t weak_frame) {
 }
 
 SlimyTube::VideoTranscoder::VideoTranscoder(const fs::path& inpath, const fs::path& outpath, const std::vector<VideoTarget>& targets)
-    : mDecoder(inpath),
+    : mDecoder(inpath.string()),
       mEncoders(),
       mOutPath(outpath),
       mFirstFrameCallback(nullptr),
@@ -69,7 +68,7 @@ void SlimyTube::VideoTranscoder::transcode(VideoRotation rotation) {
     mDecoder.getTimeBase(video, audio);
 
     for(const VideoTarget& target : mTargets)
-        mEncoders.emplace_back(mOutPath / std::to_string(target.height), target, video, audio, rotation);
+        mEncoders.emplace_back((mOutPath / std::to_string(target.height)).string(), target, video, audio, rotation);
 
     mDecoder.getFrames(
         std::bind(&VideoTranscoder::onVideoFrame, this, std::placeholders::_1),
@@ -123,17 +122,6 @@ SlimyTube::TranscodeManager::~TranscodeManager() {
     mConditionVariable.notify_one();
     if(mWorkerThread.joinable())
         mWorkerThread.join();
-}
-
-std::vector<char> SlimyTube::TranscodeManager::encodeHeights(const std::vector<SlimyTube::VideoTarget>& targets) {
-    std::vector<uint16_t> resolutions {};
-    for(size_t i =0; i < targets.size(); i++)
-        resolutions.push_back(htole16(targets[i].height));
-
-    return std::vector<char>(
-        reinterpret_cast<char*>(resolutions.data()),
-        reinterpret_cast<char*>(resolutions.data()) + resolutions.size() * sizeof(uint16_t)
-    );
 }
 
 size_t SlimyTube::TranscodeManager::getVideoSize(const fs::path& jobPath) {
@@ -254,7 +242,7 @@ void SlimyTube::TranscodeManager::worker() {
                     {Videos::Cols::_state, Videos::Cols::_resolutions, Videos::Cols::_length, Videos::Cols::_size },
                     Criteria(Videos::Cols::_id, CompareOperator::EQ, current_job),
                     static_cast<int32_t>(VideoState::Ready),
-                    encodeHeights(transcoder.mTargets),
+                    ResolutionUtility::EncodeResolutions(transcoder.mTargets),
                     transcoder.getDecoder().getLength(),
                     video_size
                 );

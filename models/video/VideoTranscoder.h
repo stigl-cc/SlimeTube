@@ -73,7 +73,6 @@ namespace SlimyTube {
 
         static TranscodeManager& getInstance();
 
-        static std::vector<char> encodeHeights(const std::vector<VideoTarget>& targets);
         static size_t getVideoSize(const std::filesystem::path& jobPath);
     };
 };

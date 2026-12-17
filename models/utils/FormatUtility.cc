@@ -5,7 +5,6 @@
 #include <iomanip>
 #include <charconv>
 #include <stdexcept>
-#include <langinfo.h>
 
 namespace SlimyTube {
     std::string FormatUtil::FormatAge(int64_t uploadTime) {

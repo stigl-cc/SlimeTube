@@ -7,7 +7,6 @@
 
 #include <drogon/orm/Criteria.h>
 #include <drogon/orm/Exception.h>
-#include <endian.h>
 #include <lib/drogon/lib/src/RangeParser.h>
 #include <drogon/HttpRequest.h>
 #include <drogon/HttpResponse.h>
@@ -42,13 +41,13 @@ using
     std::string,
     std::function;
 
-shared_mutex& SlimyTube::ResourceController::getMutexForVideo(const string& key) {
-    size_t key_hash = std::hash<std::string>{} (key);
+shared_mutex& SlimyTube::ResourceController::getMutexForVideo(const fs::path::string_type& key) {
+    size_t key_hash = std::hash<fs::path::string_type>{} (key);
     return videoMutexes[key_hash % videoMutexes.size()];
 }
 
-shared_mutex& SlimyTube::ResourceController::getMutexForThumbnail(const string& key) {
-    size_t key_hash = std::hash<std::string>{} (key);
+shared_mutex& SlimyTube::ResourceController::getMutexForThumbnail(const std::filesystem::path::string_type& key) {
+    size_t key_hash = std::hash<std::filesystem::path::string_type>{} (key);
     return thumbnailMutexes[key_hash % thumbnailMutexes.size()];
 }
 
@@ -84,7 +83,7 @@ void SlimyTube::ResourceController::getThumbnail(const HttpRequestPtr& req, func
     fs::path path = fs::weakly_canonical(fs::path(mSettings.videos_dir)) / fs::path(id) / Paths::thumbnail;
     shared_lock lk(getMutexForThumbnail(path));
 
-    HttpResponsePtr res = HttpResponse::newFileResponse(path, "", CT_IMAGE_JPG, "", req);
+    HttpResponsePtr res = HttpResponse::newFileResponse(path.string(), "", CT_IMAGE_JPG, "", req);
     res->addHeader("Cache-Control", "max-age=86400");
     return(void) respond(std::move(res));
 }
@@ -166,7 +165,7 @@ void SlimyTube::ResourceController::getVideo(const HttpRequestPtr& req, function
 
     fs::path path = fs::weakly_canonical(fs::path(mSettings.videos_dir)) / fs::path(id) / quality_suffix;
 
-    shared_lock lk(getMutexForVideo(path));
+    shared_lock lk(getMutexForVideo(path.native()));
     HttpResponsePtr res;
 
     std::error_code ec;
@@ -181,7 +180,7 @@ void SlimyTube::ResourceController::getVideo(const HttpRequestPtr& req, function
     // Parse the Range header
     string range_header = req->getHeader(Headers::range.data());
     if(range_header.empty()) {
-        res = HttpResponse::newFileResponse(path, "", CT_VIDEO_MP4, "video/mp4", req);
+        res = HttpResponse::newFileResponse(path.string(), "", CT_VIDEO_MP4, "video/mp4", req);
         res->addHeader("Accept-Ranges", "bytes");
         respond(res);
 
@@ -208,7 +207,7 @@ void SlimyTube::ResourceController::getVideo(const HttpRequestPtr& req, function
         case SinglePart:
         case MultiPart: {
             ranges[0].end = std::min<size_t>(ranges[0].start + mSettings.limits.getVideoMaxRange, ranges[0].end);
-            res = HttpResponse::newFileResponse(path, ranges[0].start, ranges[0].end - ranges[0].start, true, "", CT_VIDEO_MP4, "video/mp4", req);
+            res = HttpResponse::newFileResponse(path.string(), ranges[0].start, ranges[0].end - ranges[0].start, true, "", CT_VIDEO_MP4, "video/mp4", req);
             res->addHeader("Cache-Control", "max-age=604800");
             if(res->getStatusCode() == HttpStatusCode::k200OK)
                 res->setStatusCode(HttpStatusCode::k206PartialContent);
@@ -237,7 +236,7 @@ void SlimyTube::ResourceController::uploadVideo(const HttpRequestPtr& req, funct
         return(void) respond(HttpResponse::newHttpResponse(HttpStatusCode::k400BadRequest, CT_NONE));
 
     const fs::path path = fs::weakly_canonical(fs::path(mSettings.videos_dir)) / fs::path(id) / Paths::video_blob;
-    unique_lock lk(getMutexForVideo(path)); // lock the video file - we are writing to it
+    unique_lock lk(getMutexForVideo(path.native())); // lock the video file - we are writing to it
 
     std::error_code ec;
     size_t current_file_size = fs::file_size(path, ec);
