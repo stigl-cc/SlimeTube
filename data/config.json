@@ -41,7 +41,6 @@
         "videos_dir" : "./data/videos",
         "thumbnails_dir" : "./data/thumbnails",
         "blobs_dir" : "./data/blobs",
-        "view_count_cache": "./data/unwritten_views.json",
 
         "salt_length": 16,
         "use_embeded_pages" : true,

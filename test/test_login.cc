@@ -1,5 +1,6 @@
 #include <drogon/drogon_test.h>
 #include <drogon/drogon.h>
+#include <drogon/utils/coroutine.h>
 
 constexpr std::string_view
     URL_DELETE_USER = "/api/user?name=test&pass=testing",
@@ -63,8 +64,10 @@ DROGON_TEST(LoginTest) {
         CHECK(!(cookie = resp->cookies().at("SessionId")).empty());
     };
 
-    sync_wait(req_delete());
-    sync_wait(req_register());
-    sync_wait(req_login());
-    sync_wait(req_wrong_login());
+    sync_wait([&]() -> Task<void> {
+            co_await req_delete();
+            co_await req_register();
+            co_await req_login();
+            co_await req_wrong_login();
+    }());
 }
