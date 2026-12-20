@@ -154,7 +154,7 @@ hr {
 }
 
 .comment-text {
-    pre-line: pre-line;
+    white-space: pre-line;
 }
 
 #post-comment-form {

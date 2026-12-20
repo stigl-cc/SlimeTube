@@ -171,7 +171,7 @@ input[type=submit]:hover {
 
 /* footer section */
 #footer {
-    background-color: : var(--background-color);
+    background-color: var(--background-color);
     padding-bottom: 0px;
     margin-bottom: 0px;
     padding-top: 5px;
