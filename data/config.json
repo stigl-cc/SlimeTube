@@ -35,8 +35,8 @@
     },
 
     "custom_config": {
-        "title" : "SlimeTube",
-        "url" : "https://slime.salmon.tube",
+        "title" : "SlimyTube",
+        "url" : "https://slimy.tube",
 
         "videos_dir" : "./data/videos",
         "thumbnails_dir" : "./data/thumbnails",
