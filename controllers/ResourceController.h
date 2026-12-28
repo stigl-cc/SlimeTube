@@ -40,6 +40,8 @@ namespace SlimyTube {
         // success: 200 206
         ADD_METHOD_TO(ResourceController::getVideo, "/rsc/video/{1}", Get);
 
+        ADD_METHOD_TO(ResourceController::getStream, "/rsc/stream/{1}", Get);
+
         // errors: 401 404 403(video.channel != user)
         // success: 202
         ADD_METHOD_TO(ResourceController::uploadThumbnail, "/rsc/thumbnail/{1}", Put, "SlimyTube::StrictAuthenticator");
@@ -54,6 +56,7 @@ namespace SlimyTube {
     METHOD_LIST_END
         void getThumbnail(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&callback, const std::string& id);
         void getVideo(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&callback, const std::string& id);
+        void getStream(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&callback, const std::string& id);
 
         void editThumbnail(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&callback, const std::string& id);
         void uploadThumbnail(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&callback, const std::string& id);

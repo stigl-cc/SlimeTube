@@ -1,5 +1,6 @@
 #include "ViewCountManager.h"
 #include "controllers/RecordController.h"
+#include <chrono>
 #include <drogon/MultiPart.h>
 #include <models/video/VideoTranscoder.h>
 #include <charconv>
@@ -26,6 +27,8 @@
 #include <models/Attributes.h>
 #include <models/RecordManager.h>
 #include <models/Settings.h>
+#include <thread>
+#include <utility>
 
 using namespace SlimyTube::Attributes;
 using namespace std::placeholders;
@@ -217,6 +220,36 @@ void SlimyTube::ResourceController::getVideo(const HttpRequestPtr& req, function
             return(void) respond(std::move(res));
         }
     }
+}
+
+void SlimyTube::ResourceController::getStream(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&respond, const std::string& id) {
+    HttpResponsePtr res = HttpResponse::newAsyncStreamResponse([](drogon::ResponseStreamPtr stream) -> void {
+        std::thread([stream = std::move(stream)]() {
+            std::ifstream luna2("/home/stigl/Downloads/imgs/IMG_7947.jpeg", std::ios::in | std::ios::ate), stigl4("/home/stigl/Downloads/imgs/IMG_8135.jpeg", std::ios::in | std::ios::ate);
+
+            std::string luna2_store(luna2.tellg(), '\0');
+            luna2.seekg(0);
+            luna2.read(luna2_store.data(), luna2_store.size());
+            std::string luna2_response = "--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + std::to_string(luna2_store.size()) + "\r\n\r\n" + luna2_store + "\r\n";
+
+            std::string stigl4_store(stigl4.tellg(), '\0');
+            stigl4.seekg(0);
+            stigl4.read(stigl4_store.data(), stigl4_store.size());
+            std::string stigl4_response = "--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + std::to_string(stigl4_store.size()) + "\r\n\r\n" + stigl4_store + "\r\n";
+
+            while(1) {
+                if(!stream->send(stigl4_response)) break;
+                std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+                if(!stream->send(luna2_response)) break;
+                std::this_thread::sleep_for(std::chrono::milliseconds(200));
+                break;
+            }
+            stream->close();
+        }).detach();
+    });
+    res->setContentTypeString("multipart/x-mixed-replace; boundary=frame");
+    respond(res);
 }
 
 void SlimyTube::ResourceController::uploadVideo(const HttpRequestPtr& req, function<void (const HttpResponsePtr &)> &&respond, const string& id) {
