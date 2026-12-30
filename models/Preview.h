@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 #include <drogon/orm/Field.h>
+#include <format>
+#include <regex>
 #include <string>
 #include <vector>
 
@@ -33,6 +35,7 @@ namespace SlimyTube {
     struct Video {
         std::string title;
         std::string description;
+        std::string description_nolinks;
 
         int64_t user_id;
         std::string user_name;
@@ -43,11 +46,34 @@ namespace SlimyTube {
         std::string age_str;
         std::string date_str;
 
+        static constexpr std::string_view link_regex = "(?:https|http|ftp|mailto):(?:\\/\\/)?(?:[\\w.,@?^=%&:\\/~+#-]+@)?(?:[\\w_-]+(?:(?:\\.[\\w_-]+)+))(?:[\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-])";
+        static inline std::string parseLinks(std::string description) {
+            std::string result;
+            result.reserve(description.size());
+
+            // match all links
+            std::regex regex(link_regex.data(), std::regex_constants::ECMAScript);
+            std::sregex_iterator it(description.begin(), description.end(), regex), it_end{};
+
+            std::string::iterator src_pos = description.begin();
+            for(; it != it_end; ++it) {
+                result.append(src_pos, description.begin() + it->position());
+                src_pos = description.begin() + it->position() + it->length();
+
+                result.append(std::format("<a href=\"{}\">{}</a>", it->str(), it->str()));
+            }
+            result.append(src_pos, description.end());
+
+            return result;
+        }
+
         static inline Video emplace(const drogon::orm::Row& row, std::vector<uint16_t>& resolutions) {
             resolutions = ResolutionUtility::GetResolutions(row[6].as<std::vector<char>>());
+            std::string desc_safe = drogon::HttpViewData::htmlTranslate(row[1].as<std::string>());
             return Video {
                 drogon::HttpViewData::htmlTranslate(row[0].as<std::string>()),
-                drogon::HttpViewData::htmlTranslate(row[1].as<std::string>()),
+                parseLinks(desc_safe),
+                desc_safe,
 
                 row[2].as<int64_t>(),
                 drogon::HttpViewData::htmlTranslate(row[3].as<std::string>()),

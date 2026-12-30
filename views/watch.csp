@@ -4,14 +4,14 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <meta name="description" content="Watch '{%video.title%}' by '{%video.user_name%}' on [[title]]. '{%video.description%}'.">
+        <meta name="description" content="Watch '{%video.title%}' by '{%video.user_name%}' on [[title]]. '{%video.description_nolinks%}'.">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
         <title>{%video.title%} - [[title]]</title>
 
         <meta property="og:type" content="video.other" />
         <meta property="og:title" content="{%video.title%}" />
-        <meta property="og:description" content="{%video.description%}" />
+        <meta property="og:description" content="{%video.description_nolinks%}" />
         <meta property="og:url" content="[[url]]/watch/[[video_id]]" />
         <meta property="og:image" content="[[url]]/rsc/thumbnail/[[video_id]]" />
         <meta property="og:site_name" content="[[title]]" />
@@ -65,7 +65,7 @@
                         <a class="video-stat" id="video-channel" href="/channel/{%video.user_id%}" title="{%video.user_name%}">{%video.user_name%}</a>
                     </div>
                     <hr>
-                    <div id="video-description" title="{%video.description%}">{%video.description%}</div>
+                    <div id="video-description" title="{%video.description_nolinks%}">{%video.description%}</div>
                 </div>
 
                 <div id="comment-section">
