@@ -5,7 +5,7 @@
         <meta name="description" content="Login or Register on [[title]].">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>[[title]] - Log In</title>
+        <title>Log In - [[title]]</title>
         <link rel="stylesheet" type="text/css" href="/styles.css">
         <link rel="stylesheet" type="text/css" href="/account.css">
     </head>

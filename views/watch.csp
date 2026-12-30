@@ -7,7 +7,7 @@
         <meta name="description" content="Watch '{%video.title%}' by '{%video.user_name%}' on [[title]]. '{%video.description%}'.">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>[[title]] - {%video.title%}</title>
+        <title>{%video.title%} - [[title]]</title>
 
         <meta property="og:type" content="video.other" />
         <meta property="og:title" content="{%video.title%}" />

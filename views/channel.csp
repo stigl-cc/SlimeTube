@@ -6,7 +6,7 @@
         <meta name="description" content="[[channel_name]]'s page on [[title]] - User has [[channel_videos]] total videos and [[channel_views]] total views.">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>[[title]] - [[channel_name]]</title>
+        <title>[[channel_name]] - [[title]]</title>
 
         <meta property="og:type" content="video.other" />
         <meta property="og:title" content="[[channel_name]]" />
