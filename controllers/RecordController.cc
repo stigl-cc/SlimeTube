@@ -145,6 +145,12 @@ void SlimyTube::RecordController::videoCreate(const HttpRequestPtr& req, std::fu
     if(title.empty())
         api_ui_error(HttpStatusCode::k400BadRequest, "/account");
 
+    if(title.length() > mSettings.limits.max_title_length)
+        api_ui_error(HttpStatusCode::k400BadRequest, "/create");
+
+    if(desc.length() > mSettings.limits.max_description_length)
+        api_ui_error(HttpStatusCode::k400BadRequest, "/create");
+
     const std::string video_id = RecordManager::createVideo(user_id(), title, desc);
     api_redirect_error(HttpStatusCode::k200OK, "/video/upload/" + video_id)
 }

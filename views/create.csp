@@ -16,14 +16,16 @@
                 <div class="create-upload-text">Create new video</div>
                 <div class="labeled-entry">
                     <label for="title-entry">
-                        title<div class="form-required">*</div>
+                        title<div class="form-required">*</div>(max [[max_title_length]])
                     </label>
-                    <input id="title-entry" name="title" type="text" />
+                    <input id="title-entry" name="title" type="text" maxlength="[[max_title_length]]" required/>
                 </div>
 
                 <div class="labeled-entry">
-                    <label for="description-entry">description</label>
-                    <textarea id="description-entry" name="desc" rows="5"></textarea>
+                    <label for="description-entry">
+                        description(max [[max_description_length]])
+                    </label>
+                    <textarea id="description-entry" name="desc" rows="5" maxlength="[[max_description_length]]" ></textarea>
                 </div>
 
                 <input id="video-submit" type="submit" value="Create Video" />

@@ -215,6 +215,8 @@ void SlimyTube::PageController::reg(const HttpRequestPtr& req, std::function<voi
 
 void SlimyTube::PageController::create(const HttpRequestPtr& req, std::function<void (const HttpResponsePtr &)> &&respond) const {
     HttpViewData data = mSettings.getData();
+    data.insert("max_title_length", std::to_string(mSettings.limits.max_title_length));
+    data.insert("max_description_length", std::to_string(mSettings.limits.max_description_length));
     respond(HttpResponse::newHttpViewResponse("create.csp", std::move(data)));
 }
 

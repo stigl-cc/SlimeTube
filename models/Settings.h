@@ -25,6 +25,9 @@ namespace SlimyTube {
         int max_recommended_previews_main;
         int max_recommended_previews_watch;
         int max_rss_results;
+
+        int max_title_length;
+        int max_description_length;
     };
 
     class Settings {
